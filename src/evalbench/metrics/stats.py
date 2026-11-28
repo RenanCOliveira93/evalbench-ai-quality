@@ -158,7 +158,11 @@ def wilson_interval(successes: int, n: int, confidence: float = 0.95) -> Interva
     denom = 1 + z**2 / n
     centre = (p + z**2 / (2 * n)) / denom
     margin = z * math.sqrt(p * (1 - p) / n + z**2 / (4 * n**2)) / denom
-    return Interval(estimate=p, low=max(0.0, centre - margin), high=min(1.0, centre + margin), n=n)
+    # At the edges the bound is exactly 0 (or 1); computing centre - margin there leaves
+    # platform-dependent rounding residue (~1e-17), so use the closed form.
+    low = 0.0 if successes == 0 else max(0.0, centre - margin)
+    high = 1.0 if successes == n else min(1.0, centre + margin)
+    return Interval(estimate=p, low=low, high=high, n=n)
 
 
 def _z(confidence: float) -> float:

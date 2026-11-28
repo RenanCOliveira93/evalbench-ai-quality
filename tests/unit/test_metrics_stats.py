@@ -200,6 +200,7 @@ class TestStats:
         w = wilson_interval(0, 10)
         assert w.low == 0 and 0 < (w.high or 0) < 0.35
         assert wilson_interval(0, 0).estimate is None
+        assert wilson_interval(10, 10).high == 1.0
 
     def test_kappa(self) -> None:
         assert cohen_kappa(["a", "b", "a"], ["a", "b", "a"]) == 1.0

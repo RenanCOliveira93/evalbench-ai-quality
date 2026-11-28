@@ -146,6 +146,9 @@ services:
     profiles: ["ci"]
     build: ./jenkins
     image: evalbench-jenkins:local
+    # The pipeline downloads wheels; an explicit upstream resolver avoids flaky VM DNS
+    # (Compose service names such as mlflow still resolve through the network's DNS).
+    dns: ["1.1.1.1", "8.8.8.8"]
     environment:
       JAVA_OPTS: -Djenkins.install.runSetupWizard=false -Dhudson.plugins.git.GitSCM.ALLOW_LOCAL_CHECKOUT=true
       CASC_JENKINS_CONFIG: /var/jenkins_home/casc.yaml
