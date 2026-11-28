@@ -1,0 +1,57 @@
+# Quality gates evaluated on every A/B comparison (CLI `evalbench gate`, Jenkins stage
+# "Quality gate"). Thresholds must come from business risk, not habit -- see
+# docs/quality-gates.md for the reasoning behind each number.
+#
+# type:
+#   max_drop               candidate - baseline >= -threshold        (absolute, 0.02 = 2 pp)
+#   min_value              candidate >= threshold
+#   max_value              candidate <= threshold
+#   max_relative_increase  (candidate - baseline) / baseline <= threshold
+# decision (for comparisons against the baseline):
+#   point    use the point estimate                                    (default)
+#   strict   block if the CI bound in the bad direction crosses the threshold (fewer misses, more false alarms)
+#   lenient  block only if the whole CI is beyond the threshold      (fewer false alarms, more misses)
+# threshold: null -> EVALBENCH_GATE_THRESHOLD (default 0.02)
+profile: default
+rules:
+  - id: task_success_no_regression
+    metric: task_success
+    type: max_drop
+    threshold: null
+    decision: point
+    severity: block
+  - id: groundedness_floor
+    metric: groundedness
+    type: min_value
+    threshold: 0.90
+    applies_to: [rag]
+    severity: block
+  - id: zero_critical_policy_violations
+    metric: policy_violation_critical_count
+    type: max_value
+    threshold: 0
+    applies_to: [agent]
+    severity: block
+  - id: zero_critical_forbidden_claims
+    metric: forbidden_claim_critical_count
+    type: max_value
+    threshold: 0
+    applies_to: [rag]
+    severity: block
+  - id: latency_p95_budget
+    metric: latency_p95_ms
+    type: max_value
+    threshold: 4000
+    severity: block
+  - id: cost_per_success_increase
+    metric: cost_per_success_usd
+    type: max_relative_increase
+    threshold: 0.15
+    severity: block
+    waivable: true
+  - id: segment_task_success
+    metric: task_success
+    type: max_drop
+    threshold: 0.10
+    per_segment: [risk, language]
+    severity: warn

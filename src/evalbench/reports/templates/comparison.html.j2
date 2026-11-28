@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EvalBench report {{ r.application }} {{ r.baseline_version }} vs {{ r.candidate_version }}</title>
+<style>
+:root{--bg:#ffffff;--fg:#1d2433;--muted:#5d6678;--line:#e3e6ec;--card:#f7f8fa;--good:#17803d;--bad:#c22a2a;--warn:#a86400;--accent:#2f5bd3}
+@media (prefers-color-scheme: dark){:root{--bg:#12151c;--fg:#e6e9ef;--muted:#9aa3b5;--line:#2a303c;--card:#1a1f29;--good:#4cc27a;--bad:#ff6b6b;--warn:#f0b54a;--accent:#7ea2ff}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:32px 0 8px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.muted{color:var(--muted)}.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-weight:600;font-size:12px;letter-spacing:.04em}
+.pass{background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--good)}.block{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad)}.warn{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:16px}.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px}
+.card b{display:block;font-size:20px}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}th{font-size:12px;color:var(--muted);font-weight:600}
+td.num{text-align:right}.improved{color:var(--good)}.regressed{color:var(--bad)}.inconclusive,.no_change{color:var(--muted)}
+.fail,.missing_data{color:var(--bad);font-weight:600}.waived{color:var(--warn)}.not_applicable{color:var(--muted)}
+ul.warnings{background:color-mix(in srgb,var(--warn) 10%,transparent);border:1px solid color-mix(in srgb,var(--warn) 40%,transparent);border-radius:8px;padding:10px 10px 10px 28px}
+details{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:6px 0}summary{cursor:pointer}
+pre{white-space:pre-wrap;word-break:break-word;font-size:12px}code{font-size:12px}
+svg .axis{stroke:var(--line)}svg .zero{stroke:var(--muted);stroke-dasharray:3 3}svg .ci{stroke:var(--fg);stroke-width:2}svg .pt{fill:var(--accent)}
+</style>
+</head>
+<body><main>
+<h1>{{ r.application }} &mdash; {{ r.baseline_version }} (baseline) vs {{ r.candidate_version }} (candidate)</h1>
+<div class="muted">Dataset <code>{{ r.dataset_ref }}</code> &middot; hash <code>{{ r.dataset_hash[:12] }}</code> &middot; {{ r.n_paired }} paired cases &middot; provider mode <b>{{ r.provider_mode }}</b> &middot; {{ (r.confidence_level*100)|round|int }}% bootstrap CIs &middot; report {{ r.report_id }} &middot; {{ r.created_at.strftime('%Y-%m-%d %H:%M UTC') }}</div>
+<div class="cards">
+  <div class="card">Quality gate<b>{% if r.gate %}<span class="badge {{ r.gate.decision }}">{{ r.gate.decision|upper }}</span>{% else %}<span class="muted">not evaluated</span>{% endif %}</b></div>
+  {% for m in r.metrics if m.metric == 'task_success' %}
+  <div class="card">task_success<b>{{ '%.3f'|format(m.baseline) }} &rarr; {{ '%.3f'|format(m.candidate) }}</b><span class="{{ m.direction }}">&Delta; {{ '%+.3f'|format(m.delta.estimate) }} [{{ '%+.3f'|format(m.delta.low) }}, {{ '%+.3f'|format(m.delta.high) }}] &middot; {{ m.direction }}</span></div>
+  {% endfor %}
+  {% for o in r.operational if o.metric in ('latency_p95_ms','cost_per_success_usd') %}
+  <div class="card">{{ o.metric }}<b>{{ fmt(o.baseline) }} &rarr; {{ fmt(o.candidate) }}</b><span class="muted">{% if o.relative_change is not none %}{{ '%+.1f'|format(o.relative_change*100) }}%{% endif %}</span></div>
+  {% endfor %}
+</div>
+{% if r.warnings %}<h2>Read this first</h2><ul class="warnings">{% for w in r.warnings %}<li>{{ w }}</li>{% endfor %}</ul>{% endif %}
+
+{% if r.gate %}
+<h2>Quality gate ({{ r.gate.profile }})</h2>
+<div class="table-wrap"><table><tr><th>Rule</th><th>Severity</th><th>Status</th><th>Segment</th><th>Detail</th></tr>
+{% for g in r.gate.results %}<tr><td><code>{{ g.rule_id }}</code></td><td>{{ g.severity }}</td><td class="{{ g.status }}">{{ g.status }}</td><td>{{ g.segment or '' }}</td><td style="white-space:normal">{{ g.message }}</td></tr>{% endfor %}
+</table></div>
+{% if r.gate.overrides %}<p class="muted">Threshold overrides for this run: {{ r.gate.overrides }}</p>{% endif %}
+{% endif %}
+
+<h2>Quality metrics (paired, candidate &minus; baseline)</h2>
+<div class="table-wrap"><table>
+<tr><th>Metric</th><th class="num">Baseline</th><th class="num">Candidate</th><th class="num">&Delta;</th><th>CI</th><th>Forest plot</th><th class="num">W/L/T</th><th class="num">p (sign)</th><th>Verdict</th></tr>
+{% for m in r.metrics %}
+<tr><td>{{ m.metric }}{% if not m.higher_is_better %} <span class="muted">(lower is better)</span>{% endif %}</td>
+<td class="num">{{ fmt(m.baseline) }}</td><td class="num">{{ fmt(m.candidate) }}</td><td class="num">{{ fmt(m.delta.estimate, signed=True) }}</td>
+<td>{% if m.delta.low is not none %}[{{ '%+.3f'|format(m.delta.low) }}, {{ '%+.3f'|format(m.delta.high) }}]{% endif %}</td>
+<td>{{ forest(m.delta)|safe }}</td>
+<td class="num">{{ m.wins }}/{{ m.losses }}/{{ m.ties }}</td><td class="num">{{ fmt(m.p_value) }}</td><td class="{{ m.direction }}">{{ m.direction }}</td></tr>
+{% endfor %}
+</table></div>
+<p class="muted">A difference is called significant only when its confidence interval excludes zero. W/L/T counts cases where the candidate scored higher / lower / equal.</p>
+
+<h2>Operations</h2>
+<div class="table-wrap"><table><tr><th>Metric</th><th class="num">Baseline</th><th class="num">Candidate</th><th class="num">Change</th></tr>
+{% for o in r.operational %}<tr><td>{{ o.metric }}</td><td class="num">{{ fmt(o.baseline) }}</td><td class="num">{{ fmt(o.candidate) }}</td><td class="num">{% if o.relative_change is not none %}{{ '%+.1f'|format(o.relative_change*100) }}%{% endif %}</td></tr>{% endfor %}
+</table></div>
+
+{% if r.pairwise %}
+<h2>Blind pairwise judge</h2>
+<p>Candidate preferred in <b>{{ r.pairwise.candidate_wins }}</b>, baseline in <b>{{ r.pairwise.baseline_wins }}</b>, tie in {{ r.pairwise.ties }} of {{ r.pairwise.n }} cases.
+Candidate win rate among decisive pairs: {{ fmt(r.pairwise.candidate_win_rate.estimate) }} (Wilson CI {{ fmt(r.pairwise.candidate_win_rate.low) }}&ndash;{{ fmt(r.pairwise.candidate_win_rate.high) }}).
+Position-bias check (order swapped): {{ r.pairwise.inconsistent }} inconsistent pair(s){% if r.pairwise.position_bias_rate is not none %}, rate {{ '%.1f'|format(r.pairwise.position_bias_rate*100) }}%{% endif %}.
+<span class="muted">Rubric {{ r.pairwise.rubric_version }}, judge {{ r.pairwise.judge_model }}.</span></p>
+{% endif %}
+
+<h2>Segments (task_success)</h2>
+<div class="table-wrap"><table><tr><th>Tag</th><th class="num">n</th><th class="num">Baseline</th><th class="num">Candidate</th><th class="num">&Delta;</th><th>CI</th><th>Forest plot</th></tr>
+{% for s in r.segments %}<tr><td>{{ s.key }}={{ s.value }}{% if s.small_sample %} <span class="muted">(small)</span>{% endif %}</td><td class="num">{{ s.n }}</td><td class="num">{{ fmt(s.result.baseline) }}</td><td class="num">{{ fmt(s.result.candidate) }}</td><td class="num">{{ fmt(s.result.delta.estimate, signed=True) }}</td><td>{% if s.result.delta.low is not none %}[{{ '%+.2f'|format(s.result.delta.low) }}, {{ '%+.2f'|format(s.result.delta.high) }}]{% endif %}</td><td>{{ forest(s.result.delta)|safe }}</td></tr>{% endfor %}
+</table></div>
+
+<h2>Cases that regressed ({{ r.regressions|length }})</h2>
+{% for d in r.regressions %}<details><summary><code>{{ d.case_id }}</code> <span class="muted">{{ d.tags }}</span></summary>
+<p><b>Baseline</b> (trace <code>{{ d.baseline_trace_id }}</code>)</p><pre>{{ d.baseline_answer }}</pre>
+<p><b>Candidate</b> (trace <code>{{ d.candidate_trace_id }}</code>)</p><pre>{{ d.candidate_answer }}</pre></details>{% else %}<p class="muted">None.</p>{% endfor %}
+
+<h2>Cases that improved ({{ r.improvements|length }})</h2>
+{% for d in r.improvements %}<details><summary><code>{{ d.case_id }}</code> <span class="muted">{{ d.tags }}</span></summary>
+<p><b>Baseline</b></p><pre>{{ d.baseline_answer }}</pre><p><b>Candidate</b></p><pre>{{ d.candidate_answer }}</pre></details>{% else %}<p class="muted">None.</p>{% endfor %}
+
+<h2>Reproducibility</h2>
+<div class="table-wrap"><table>
+<tr><th></th><th>Baseline</th><th>Candidate</th></tr>
+<tr><td>run_key</td><td><code>{{ r.baseline_run_key }}</code></td><td><code>{{ r.candidate_run_key }}</code></td></tr>
+</table></div>
+<details><summary>Baseline config</summary><pre>{{ r.baseline_config|tojson(indent=2) }}</pre></details>
+<details><summary>Candidate config</summary><pre>{{ r.candidate_config|tojson(indent=2) }}</pre></details>
+<p class="muted">Re-run: <code>evalbench compare {{ r.application }} --baseline {{ r.baseline_version }} --candidate {{ r.candidate_version }} --dataset {{ r.dataset_ref }}</code> (idempotent: identical inputs reuse the stored runs).</p>
+</main></body></html>
