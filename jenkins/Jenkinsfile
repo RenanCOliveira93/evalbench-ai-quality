@@ -1,8 +1,13 @@
 // EvalBench quality-gate pipeline.
 //
 // Every threshold is a build parameter so a gate can be tightened or relaxed per run, and
-// every override is printed in the report. A blocked gate fails the "Quality gate" stage
-// (exit code 1 from `evalbench compare`), which stops the pipeline before deployment.
+// every override is printed in the report. A blocked gate (exit code 1 from
+// `evalbench compare`) still publishes the report, then fails the "Quality gate decision"
+// stage, which stops the pipeline before any deployment stage.
+
+// Set by the evaluation stage, enforced by the decision stage.
+def gateStatus = -1
+
 pipeline {
   agent any
   options {
@@ -85,13 +90,18 @@ pipeline {
         script {
           def baseline = params.BASELINE_VERSION?.trim() ? "--baseline ${params.BASELINE_VERSION.trim()}" : ''
           def waiver = params.COST_WAIVER?.trim() ? "--waive 'cost_per_success_increase=${params.COST_WAIVER.trim()}'" : ''
-          sh """
+          // Exit codes: 0 = gate passed, 1 = gate blocked, anything else = the evaluation itself broke.
+          // The decision is enforced two stages later so the report is published either way.
+          gateStatus = sh(returnStatus: true, script: """
             uv run evalbench compare ${params.APPLICATION} --candidate ${params.CANDIDATE_VERSION} ${baseline} \
               --threshold latency_p95_budget=${params.LATENCY_P95_MS} \
               --threshold cost_per_success_increase=${params.COST_INCREASE_MAX} \
               --threshold groundedness_floor=${params.GROUNDEDNESS_MIN} \
               ${waiver} --out ${env.REPORT_DIR}
-          """
+          """)
+          if (gateStatus != 0 && gateStatus != 1) {
+            error("evaluation failed with exit code ${gateStatus} (not a gate decision)")
+          }
         }
       }
     }
@@ -100,6 +110,16 @@ pipeline {
         archiveArtifacts artifacts: 'reports/**/*.html, reports/**/*.json', fingerprint: true
         publishHTML(target: [reportDir: env.REPORT_DIR, reportFiles: '*.html', reportName: 'EvalBench A/B report',
                              keepAll: true, alwaysLinkToLastBuild: true, allowMissing: false])
+      }
+    }
+    stage('Quality gate decision') {
+      steps {
+        script {
+          if (gateStatus == 1) {
+            error("Quality gate BLOCKED ${params.APPLICATION}@${params.CANDIDATE_VERSION}: see 'EvalBench A/B report'")
+          }
+          echo "Quality gate PASSED for ${params.APPLICATION}@${params.CANDIDATE_VERSION}"
+        }
       }
     }
     stage('Manual approval') {

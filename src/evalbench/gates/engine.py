@@ -235,7 +235,10 @@ def evaluate_gates(
                     status="missing_data",
                     threshold=threshold,
                     baseline=base,
-                    message=f"no value for {rule.metric} (cached-only latency or unpriced model?)",
+                    message=(
+                        f"no value for {rule.metric} "
+                        "(no applicable cases, cached-only latency or unpriced model?)"
+                    ),
                 )
             elif rule.type == "min_value":
                 ok = observed >= threshold
