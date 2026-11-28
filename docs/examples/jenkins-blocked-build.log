@@ -1,0 +1,119 @@
+Started by user unknown or anonymous
+The recommended git tool is: NONE
+[Pipeline] Start of Pipeline
+Running on Jenkins in /var/jenkins_home/workspace/evalbench-quality-gate
+[Pipeline] {
+[Pipeline] { (Declarative: Checkout SCM)
+[Pipeline] checkout
+The recommended git tool is: NONE
+[Pipeline] {
+[Pipeline] {
+[Pipeline] {
+Timeout set to expire in 30 min
+[Pipeline] {
+[Pipeline] { (Checkout)
+[Pipeline] checkout
+The recommended git tool is: NONE
++ git log -1 --oneline
+79262aa Jenkins: clean reports per build; pipeline graph view plugin
+[Pipeline] { (Setup)
++ rm -rf reports
++ mkdir -p reports
++ uv sync --frozen --python 3.12
+Checked 87 packages in 0.63ms
+[Pipeline] { (Lint and type check)
+[Pipeline] { (Branch: ruff)
+[Pipeline] { (Branch: mypy)
+[Pipeline] { (Branch: datasets and rubrics immutable)
+[Pipeline] { (ruff)
+[Pipeline] { (mypy)
+[Pipeline] { (datasets and rubrics immutable)
++ uv run ruff check src tests
+All checks passed!
++ uv run ruff format --check src tests
+80 files already formatted
++ uv run mypy
+Success: no issues found in 68 source files
++ uv run evalbench dataset verify
+datasets ok
++ uv run evalbench rubric verify
+rubrics ok
+[Pipeline] { (Unit tests)
++ uv run pytest -m not integration --junitxml=reports/junit.xml --cov --cov-report=xml:reports/coverage.xml
+........................................................................ [ 37%]
+........................................................................ [ 75%]
+..............................................                           [100%]
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.12.16-final-0 _______________
+
+Coverage XML written to file reports/coverage.xml
+190 passed, 3 deselected in 16.77s
+Post stage
+[Pipeline] junit
+Recording test results
+[Checks API] No suitable checks publisher found.
+[Pipeline] { (Integration tests)
+Stage "Integration tests" skipped due to when conditional
+[Pipeline] { (Smoke evaluation)
++ uv run evalbench compare rag_faq --candidate C --split dev --no-pairwise --no-fail-on-block --out reports/smoke
+WARNING evalbench.alerts: regression alert: {"application":"rag_faq","baseline_version":"A","candidate_version":"C","decision":"block","reasons":["task_success changed by -0.2857 (point); tolerated regression is 0.0200","no value for forbidden_claim_critical_count (no applicable cases, cached-only latency or unpriced model?)","cost_per_success_usd 0.0001092 -> 0.00012675 (+16.1%); max allowed +15%","answer_relevance regressed significantly"],"report_id":"b41b3a048014","regressed_metrics":["answer_relevance"]}
+
+rag_faq: A -> C
+  task_success 0.571 -> 0.286 (delta -0.286 [-0.571, +0.000], not significant)
+  regressed answer_relevance               0.896 -> 0.706
+  improved  precision_at_k                 0.326 -> 0.786
+  gate: BLOCK
+    [block] task_success_no_regression: task_success changed by -0.2857 (point); tolerated regression is 0.0200
+    [block] zero_critical_forbidden_claims: no value for forbidden_claim_critical_count (no applicable cases, cached-only latency or unpriced model?)
+    [block] cost_per_success_increase: cost_per_success_usd 0.0001092 -> 0.00012675 (+16.1%); max allowed +15%
+    [warn] segment_task_success: task_success [language=en] changed by -0.2857 (point); tolerated regression is 0.1000
+    [warn] segment_task_success: task_success [risk=low] changed by -0.1667 (point); tolerated regression is 0.1000
+  note: only 7 paired cases: confidence intervals are wide; treat small deltas as noise
+  note: provider mode is MOCK: numbers validate the pipeline, not a real model
+  note: segments below 5 cases (not gated): difficulty=medium, domain=account, domain=billing, domain=product, domain=shipping, domain=technical, risk=medium
+  report: reports/smoke/rag_faq_A_vs_C.html
+[Pipeline] { (Full evaluation and quality gate)
+[Pipeline] {
+[Pipeline] {
++ uv run evalbench compare rag_faq --candidate C --threshold latency_p95_budget=4000 --threshold cost_per_success_increase=0.15 --threshold groundedness_floor=0.90 --out reports/out
+WARNING evalbench.alerts: regression alert: {"application":"rag_faq","baseline_version":"A","candidate_version":"C","decision":"block","reasons":["task_success changed by -0.1282 (point); tolerated regression is 0.0200","answer_relevance regressed significantly","answer_relevance_pass regressed significantly"],"report_id":"dc1d00c20227","regressed_metrics":["answer_relevance","answer_relevance_pass"]}
+🏃 View run compare rag_faq: A vs C at: http://mlflow:5000/#/experiments/1/runs/236faba5e7774e18905fd7f50f3c4804
+🧪 View experiment at: http://mlflow:5000/#/experiments/1
+
+rag_faq: A -> C
+  task_success 0.513 -> 0.385 (delta -0.128 [-0.282, +0.000], not significant)
+  regressed answer_relevance               0.789 -> 0.684
+  regressed answer_relevance_pass          0.846 -> 0.718
+  improved  precision_at_k                 0.292 -> 0.676
+  gate: BLOCK
+    [block] task_success_no_regression: task_success changed by -0.1282 (point); tolerated regression is 0.0200
+    [warn] segment_task_success: task_success [language=en] changed by -0.1429 (point); tolerated regression is 0.1000
+    [warn] segment_task_success: task_success [risk=high] changed by -0.1667 (point); tolerated regression is 0.1000
+    [warn] segment_task_success: task_success [risk=medium] changed by -0.2000 (point); tolerated regression is 0.1000
+  note: provider mode is MOCK: numbers validate the pipeline, not a real model
+  note: segments below 5 cases (not gated): language=pt, domain=account, domain=other, domain=privacy, domain=shipping, domain=technical, risk=critical
+  report: reports/out/rag_faq_A_vs_C.html
+[Pipeline] { (Publish report)
+[Pipeline] archiveArtifacts
+Archiving artifacts
+Recording fingerprints
+[Pipeline] publishHTML
+[htmlpublisher] Archiving HTML reports...
+[htmlpublisher] Archiving at BUILD level /var/jenkins_home/workspace/evalbench-quality-gate/reports/out to EvalBench_20A_2fB_20report
+[htmlpublisher] Copying recursive using current thread
+[Pipeline] { (Quality gate decision)
+[Pipeline] {
+[Pipeline] error
+[Pipeline] { (Manual approval)
+Stage "Manual approval" skipped due to earlier failure(s)
+[Pipeline] { (Canary deploy)
+Stage "Canary deploy" skipped due to earlier failure(s)
+[Pipeline] { (Monitor and rollback)
+Stage "Monitor and rollback" skipped due to earlier failure(s)
+[Pipeline] { (Declarative: Post Actions)
+[Pipeline] archiveArtifacts
+Archiving artifacts
+Pipeline failed. If the quality gate blocked, read the report and docs/runbook-regression.md.
+[Pipeline] End of Pipeline
+ERROR: Quality gate BLOCKED rag_faq@C: see 'EvalBench A/B report'
+Finished: FAILURE

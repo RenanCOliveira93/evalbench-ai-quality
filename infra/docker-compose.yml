@@ -150,7 +150,12 @@ services:
     # (Compose service names such as mlflow still resolve through the network's DNS).
     dns: ["1.1.1.1", "8.8.8.8"]
     environment:
-      JAVA_OPTS: -Djenkins.install.runSetupWizard=false -Dhudson.plugins.git.GitSCM.ALLOW_LOCAL_CHECKOUT=true
+      # The CSP override lets published reports keep their inline CSS (scripts stay blocked,
+      # sandbox stays on). Local demo controller only.
+      JAVA_OPTS: >-
+        -Djenkins.install.runSetupWizard=false
+        -Dhudson.plugins.git.GitSCM.ALLOW_LOCAL_CHECKOUT=true
+        -Dhudson.model.DirectoryBrowserSupport.CSP="sandbox; default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline';"
       CASC_JENKINS_CONFIG: /var/jenkins_home/casc.yaml
     volumes:
       - ./jenkins/casc.yaml:/var/jenkins_home/casc.yaml:ro
