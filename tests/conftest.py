@@ -14,9 +14,10 @@ os.chdir(ROOT)  # config/, data/ and rubrics/ are resolved relative to the repos
 
 os.environ.setdefault("MLFLOW_DISABLE_AGENT_HINT", "1")
 
-# Never let a developer's real keys or infrastructure leak into unit tests.
+# Never let a developer's real keys or infrastructure leak into unit tests. The EVALBENCH_IT_*
+# switches are kept: they only opt in to the integration suite (tests/integration).
 for var in list(os.environ):
-    if var.startswith("EVALBENCH_"):
+    if var.startswith("EVALBENCH_") and not var.startswith("EVALBENCH_IT_"):
         os.environ.pop(var)
 
 
