@@ -143,3 +143,16 @@ def _finish(
         gating_allowed=not reasons,
         reasons=reasons,
     )
+
+
+def calibrate_batch(
+    rubric_id: str, pass_threshold: float, reviews: Sequence[RevealedReview]
+) -> CalibrationReport:
+    """Calibrate a pointwise judge rubric on a revealed (complete) pointwise review batch.
+
+    Pairwise batches need the judge's pairwise verdicts, which are produced by a comparison;
+    use :func:`calibrate_pairwise` with those verdicts instead.
+    """
+    if any(r.mode != "pointwise" for r in reviews):
+        raise ValueError("calibrate_batch supports pointwise batches; use calibrate_pairwise for pairwise")
+    return calibrate_pointwise(rubric_id, reviews, pass_threshold=pass_threshold)

@@ -312,6 +312,27 @@ def review_import(path: Path) -> None:
     typer.echo(f"imported {n} labels")
 
 
+@review_app.command("calibrate")
+def review_calibrate(
+    batch: str,
+    rubric: Annotated[str, typer.Option(help="rubric_id@version")] = "groundedness@1.0.0",
+) -> None:
+    """Judge-human agreement on a completed pointwise batch, and whether the rubric may gate."""
+    from evalbench.db import make_engine  # noqa: PLC0415
+    from evalbench.judges.calibration import calibrate_batch  # noqa: PLC0415
+    from evalbench.judges.human_review import HumanReviewService  # noqa: PLC0415
+
+    settings = _settings()
+    rubric_id, _, version = rubric.partition("@")
+    loaded = RubricRegistry(settings.rubrics_dir).load(rubric_id, version or "1.0.0")
+    try:
+        reviews = HumanReviewService(make_engine(settings.database_url)).reveal(batch)
+        report = calibrate_batch(loaded.rubric_id, loaded.pass_threshold, reviews)
+    except ValueError as exc:
+        _fail(EvalBenchError(str(exc)))
+    typer.echo(report.model_dump_json(indent=2))
+
+
 # ---------------------------------------------------------------------------------------------
 # services
 # ---------------------------------------------------------------------------------------------

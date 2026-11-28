@@ -24,6 +24,7 @@ from evalbench.db import make_engine
 from evalbench.errors import DatasetValidationError, EvalBenchError, ImmutableDatasetError
 from evalbench.hashing import short_hash
 from evalbench.jobs import handle, reports_dir
+from evalbench.judges.calibration import calibrate_batch
 from evalbench.judges.human_review import HumanReviewService, ReviewLabel
 from evalbench.runners.models import RunSpec
 from evalbench.runners.queue import InProcessQueue, JobQueue, RedisQueue
@@ -255,6 +256,18 @@ def create_app(services: Services | None = None, settings: Settings | None = Non
             return [r.model_dump(mode="json") for r in state["reviews"].reveal(batch_id)]
         except ValueError as exc:
             raise HTTPException(409, str(exc)) from exc
+
+    @app.get("/reviews/batches/{batch_id}/calibration")
+    async def calibration(batch_id: str, rubric: str = "groundedness@1.0.0") -> dict[str, Any]:
+        """Judge-human agreement on a completed pointwise batch, and whether it may gate."""
+        rubric_id, _, version = rubric.partition("@")
+        loaded = svc().rubrics.load(rubric_id, version or "1.0.0")
+        try:
+            reviews = state["reviews"].reveal(batch_id)
+            report = calibrate_batch(loaded.rubric_id, loaded.pass_threshold, reviews)
+        except ValueError as exc:
+            raise HTTPException(409, str(exc)) from exc
+        return report.model_dump(mode="json")
 
     @app.get("/review", response_class=HTMLResponse)
     async def review_ui(batch: str, reviewer: str) -> str:

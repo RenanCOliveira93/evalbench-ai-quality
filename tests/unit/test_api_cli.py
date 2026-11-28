@@ -103,6 +103,19 @@ class TestApi:
         revealed = client.get(f"/reviews/batches/{batch}/reveal").json()
         assert len(revealed) == 2 and revealed[0]["sealed_key"]["candidate_version"] == "B"
 
+    def test_calibration_endpoint(self, client: TestClient) -> None:
+        batch = client.post("/reviews/batches", json={"application": "rag_faq", "size": 3}).json()["batch_id"]
+        assert client.get(f"/reviews/batches/{batch}/calibration").status_code == 409  # not complete
+        for reviewer in ("ana", "bia"):
+            while not (
+                nxt := client.get(f"/reviews/batches/{batch}/next", params={"reviewer": reviewer}).json()
+            )["done"]:
+                client.post(f"/reviews/{nxt['review_id']}/labels", json={"reviewer": reviewer, "value": "5"})
+        report = client.get(f"/reviews/batches/{batch}/calibration", params={"rubric": "groundedness@1.0.0"})
+        body = report.json()
+        assert report.status_code == 200 and body["n_items"] == 3
+        assert body["gating_allowed"] is False and any("adjudicated items" in r for r in body["reasons"])
+
     def test_unknown_run(self, client: TestClient) -> None:
         assert client.get("/runs/nope").status_code == 404
 
