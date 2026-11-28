@@ -1,0 +1,9 @@
+rubric_id: pairwise_preference
+version: 1.0.0
+description: Which of two answers better satisfies the user, given the required facts?
+applies_to: [rag, agent]
+mode: pairwise
+inputs: [question, reference]
+instructions: >-
+  Prefer the answer that contains more required facts and fewer unsupported claims.
+  Order and length must not influence the decision. Say "tie" when they are equivalent.

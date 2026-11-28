@@ -1,0 +1,16 @@
+# USD per one million tokens.
+# The mock entries are illustrative so cost accounting can be exercised offline; they do not
+# describe any real model. Add real models from the provider's official pricing page before
+# trusting cost numbers -- unknown models are recorded as cost_unknown, never guessed.
+reviewed_on: null
+free_providers: [ollama]
+prices:
+  mock:
+    mock-llm-small: {input_per_mtok: 0.15, output_per_mtok: 0.60}
+    mock-llm-large: {input_per_mtok: 2.50, output_per_mtok: 10.00}
+    mock-judge: {input_per_mtok: 0.15, output_per_mtok: 0.60}
+    mock-judge-b: {input_per_mtok: 0.15, output_per_mtok: 0.60}
+  # openai:
+  #   <model-id>: {input_per_mtok: <from pricing page>, output_per_mtok: <from pricing page>}
+  # anthropic:
+  #   <model-id>: {input_per_mtok: <from pricing page>, output_per_mtok: <from pricing page>}

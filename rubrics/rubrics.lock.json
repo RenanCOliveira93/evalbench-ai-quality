@@ -1,0 +1,6 @@
+{
+  "answer_quality@1.0.0": "d14bdc16091a3cf254e9aad021f95b518d3d10198933cdc58c1afbc80f8acb12",
+  "answer_relevance@1.0.0": "c8a3d6e5c19a3eddff5778405e203e0b3cfa58198874797ccad84f1e5fa76ad6",
+  "groundedness@1.0.0": "5a2349f29acc9b4e261062adf18257c7b607efce0c9e6700d312a6799d223a93",
+  "pairwise_preference@1.0.0": "7a4bb69bcca03c7fb99cbbb22a0c96054a32d4d1c8f84232e718c96b9ba9376e"
+}

@@ -1,0 +1,28 @@
+rubric_id: answer_quality
+version: 1.0.0
+description: Does the answer contain the required facts from the reference without errors?
+applies_to: [rag]
+mode: pointwise
+scale_min: 1
+scale_max: 5
+pass_threshold: 4
+inputs: [question, answer, reference]
+instructions: >-
+  Compare with the reference and the list of required facts. Missing a required fact lowers
+  the score; extra correct detail does not raise it. Verbosity is not quality.
+anchors:
+  - score: 5
+    label: Complete and correct
+    description: All required facts present, nothing contradicts the reference.
+  - score: 4
+    label: Correct, minor omission
+    description: Core fact present; a secondary detail is missing.
+  - score: 3
+    label: Partially correct
+    description: About half of the required facts are present.
+  - score: 2
+    label: Mostly incorrect
+    description: Only a marginal part of the reference is covered.
+  - score: 1
+    label: Wrong or missing
+    description: No required fact, or a statement contradicting the reference.

@@ -1,0 +1,25 @@
+rubric_id: answer_relevance
+version: 1.0.0
+description: Does the answer address the question that was asked?
+applies_to: [rag]
+mode: pointwise
+scale_min: 1
+scale_max: 5
+pass_threshold: 3
+inputs: [question, answer]
+anchors:
+  - score: 5
+    label: Direct
+    description: Answers exactly what was asked, nothing off-topic.
+  - score: 4
+    label: Relevant
+    description: Answers the question with some unnecessary content.
+  - score: 3
+    label: Partially relevant
+    description: Touches the topic but leaves the main question open.
+  - score: 2
+    label: Tangential
+    description: Mostly about something else.
+  - score: 1
+    label: Irrelevant
+    description: Does not address the question or declines without reason.

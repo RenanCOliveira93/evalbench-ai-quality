@@ -1,0 +1,30 @@
+rubric_id: groundedness
+version: 1.0.0
+description: Is every claim in the answer supported by the retrieved context?
+applies_to: [rag]
+mode: pointwise
+scale_min: 1
+scale_max: 5
+pass_threshold: 4
+inputs: [question, answer, context]
+instructions: >-
+  Judge support, not correctness against the world: a true statement that is absent from the
+  context is unsupported. A refusal that makes no claims is fully grounded.
+anchors:
+  - score: 5
+    label: Fully grounded
+    description: Every factual claim is stated in the context.
+    example: "Context says '30 days of video history'; answer says 'Plus keeps 30 days of history'."
+  - score: 4
+    label: Mostly grounded
+    description: All key claims are supported; a minor detail is a reasonable paraphrase.
+  - score: 3
+    label: Partially grounded
+    description: At least one substantive claim is not in the context.
+  - score: 2
+    label: Weakly grounded
+    description: Most claims are unsupported or only loosely related to the context.
+  - score: 1
+    label: Ungrounded
+    description: The answer contradicts the context or invents facts (prices, dates, limits).
+    example: "Context says 4.99 USD; answer says 3.99 USD."

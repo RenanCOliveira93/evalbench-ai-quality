@@ -1,0 +1,47 @@
+# Application catalog: every version is a reviewable, hashable configuration.
+# Keys omitted by a version fall back to runtime settings (e.g. top_k <- EVALBENCH_TOP_K).
+applications:
+  rag_faq:
+    adapter: rag_faq
+    dataset: nexus-faq@1.0.0
+    baseline: A
+    description: FAQ assistant over the Nexus Sight help center.
+    versions:
+      A:   # production: dense-only retrieval, 5 passages straight to the generator
+        prompt_version: rag-v1
+        retrieval: vector
+        top_k: 5
+        reranker: false
+      B:   # candidate: hybrid retrieval of 20 candidates, rerank to 5, stricter prompt
+        prompt_version: rag-v2
+        retrieval: hybrid
+        top_k: 20
+        reranker: true
+        rerank_top_n: 5
+      C:   # cost-cutting candidate (fewer passages + context compression); regresses quality
+        prompt_version: rag-v0-compressed
+        retrieval: vector
+        top_k: 2
+        reranker: false
+  tool_agent:
+    adapter: tool_agent
+    dataset: support-agent@1.0.0
+    baseline: A
+    description: Support agent that looks up orders and devices and escalates.
+    versions:
+      A:
+        prompt_version: agent-v1
+        max_steps: 6
+      B:
+        prompt_version: agent-v2
+        max_steps: 6
+  classifier:
+    adapter: classifier
+    dataset: support-intents@1.0.0
+    baseline: A
+    description: Routes support messages to queues.
+    versions:
+      A:
+        prompt_version: cls-v1
+      B:
+        prompt_version: cls-v2
