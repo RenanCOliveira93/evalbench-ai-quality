@@ -28,6 +28,7 @@ async def handle(services: Services, kind: str, payload: dict[str, Any]) -> dict
             dataset_ref=payload.get("dataset_ref"),
             threshold_overrides=payload.get("threshold_overrides"),
             waivers=payload.get("waivers"),
+            run_salt=payload.get("run_salt"),
             out_dir=reports_dir(services) / payload["job_id"],
         )
         return {

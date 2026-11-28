@@ -1,0 +1,133 @@
+// EvalBench quality-gate pipeline.
+//
+// Every threshold is a build parameter so a gate can be tightened or relaxed per run, and
+// every override is printed in the report. A blocked gate fails the "Quality gate" stage
+// (exit code 1 from `evalbench compare`), which stops the pipeline before deployment.
+pipeline {
+  agent any
+  options {
+    timestamps()
+    timeout(time: 30, unit: 'MINUTES')
+    buildDiscarder(logRotator(numToKeepStr: '30'))
+    disableConcurrentBuilds()
+  }
+  parameters {
+    choice(name: 'APPLICATION', choices: ['rag_faq', 'tool_agent', 'classifier'], description: 'Application under test')
+    string(name: 'CANDIDATE_VERSION', defaultValue: 'B', description: 'Version to evaluate (config/apps.yaml)')
+    string(name: 'BASELINE_VERSION', defaultValue: '', description: 'Empty = production baseline')
+    string(name: 'GATE_THRESHOLD', defaultValue: '0.02', description: 'Max tolerated task_success drop (absolute)')
+    string(name: 'LATENCY_P95_MS', defaultValue: '4000', description: 'p95 latency budget (ms)')
+    string(name: 'COST_INCREASE_MAX', defaultValue: '0.15', description: 'Max relative increase of cost per successful task')
+    string(name: 'GROUNDEDNESS_MIN', defaultValue: '0.90', description: 'Minimum groundedness (RAG)')
+    string(name: 'COST_WAIVER', defaultValue: '', description: 'Justification to waive the cost gate (needs approval)')
+    booleanParam(name: 'RUN_INTEGRATION', defaultValue: false, description: 'Integration tests against Compose services')
+    booleanParam(name: 'LOG_TO_MLFLOW', defaultValue: false, description: 'Log runs to MLflow (http://mlflow:5000)')
+  }
+  environment {
+    UV_PYTHON_INSTALL_DIR = '/opt/uv-python'
+    UV_CACHE_DIR = '/opt/uv-cache'
+    EVALBENCH_DATABASE_URL = "sqlite:///${WORKSPACE}/.evalbench/ci.db"
+    EVALBENCH_GATE_THRESHOLD = "${params.GATE_THRESHOLD}"
+    EVALBENCH_ANONYMIZATION_SALT = 'ci-only-salt'
+    MLFLOW_DISABLE_AGENT_HINT = '1'
+    REPORT_DIR = 'reports/out'
+  }
+  stages {
+    stage('Checkout') {
+      steps {
+        checkout scm
+        sh 'git log -1 --oneline'
+      }
+    }
+    stage('Setup') {
+      steps {
+        sh 'uv sync --frozen --python 3.12'
+      }
+    }
+    stage('Lint and type check') {
+      parallel {
+        stage('ruff') { steps { sh 'uv run ruff check src tests && uv run ruff format --check src tests' } }
+        stage('mypy') { steps { sh 'uv run mypy' } }
+        stage('datasets and rubrics immutable') {
+          steps { sh 'uv run evalbench dataset verify && uv run evalbench rubric verify' }
+        }
+      }
+    }
+    stage('Unit tests') {
+      steps {
+        sh 'uv run pytest -m "not integration" --junitxml=reports/junit.xml --cov --cov-report=xml:reports/coverage.xml'
+      }
+      post { always { junit 'reports/junit.xml' } }
+    }
+    stage('Integration tests') {
+      when { expression { params.RUN_INTEGRATION } }
+      environment {
+        EVALBENCH_IT_DATABASE_URL = 'postgresql+psycopg://evalbench:evalbench@postgres:5432/evalbench'
+        EVALBENCH_IT_REDIS_URL = 'redis://redis:6379/1'
+        EVALBENCH_IT_MLFLOW_URI = 'http://mlflow:5000'
+      }
+      steps { sh 'uv run pytest -m integration -q' }
+    }
+    stage('Smoke evaluation') {
+      // Cheap: development split only, no pairwise judge, never blocks.
+      steps {
+        sh """
+          uv run evalbench compare ${params.APPLICATION} --candidate ${params.CANDIDATE_VERSION} \
+            --split dev --no-pairwise --no-fail-on-block --out reports/smoke
+        """
+      }
+    }
+    stage('Full evaluation and quality gate') {
+      environment {
+        EVALBENCH_MLFLOW_TRACKING_URI = "${params.LOG_TO_MLFLOW ? 'http://mlflow:5000' : ''}"
+      }
+      steps {
+        script {
+          def baseline = params.BASELINE_VERSION?.trim() ? "--baseline ${params.BASELINE_VERSION.trim()}" : ''
+          def waiver = params.COST_WAIVER?.trim() ? "--waive 'cost_per_success_increase=${params.COST_WAIVER.trim()}'" : ''
+          sh """
+            uv run evalbench compare ${params.APPLICATION} --candidate ${params.CANDIDATE_VERSION} ${baseline} \
+              --threshold latency_p95_budget=${params.LATENCY_P95_MS} \
+              --threshold cost_per_success_increase=${params.COST_INCREASE_MAX} \
+              --threshold groundedness_floor=${params.GROUNDEDNESS_MIN} \
+              ${waiver} --out ${env.REPORT_DIR}
+          """
+        }
+      }
+    }
+    stage('Publish report') {
+      steps {
+        archiveArtifacts artifacts: 'reports/**/*.html, reports/**/*.json', fingerprint: true
+        publishHTML(target: [reportDir: env.REPORT_DIR, reportFiles: '*.html', reportName: 'EvalBench A/B report',
+                             keepAll: true, alwaysLinkToLastBuild: true, allowMissing: false])
+      }
+    }
+    stage('Manual approval') {
+      // A human signs off when a waiver was used or the candidate touches a critical rubric.
+      when { expression { params.COST_WAIVER?.trim() } }
+      steps {
+        input message: "Cost gate waived: '${params.COST_WAIVER}'. Approve deployment of ${params.APPLICATION}@${params.CANDIDATE_VERSION}?"
+      }
+    }
+    stage('Canary deploy') {
+      steps {
+        // Demo stand-in: a real setup would shift e.g. 5% of traffic to the candidate here.
+        sh "echo 'canary: ${params.APPLICATION}@${params.CANDIDATE_VERSION} at 5% traffic (simulated)'"
+      }
+    }
+    stage('Monitor and rollback') {
+      steps {
+        // Demo stand-in: query production metrics for the canary window and roll back on breach.
+        sh "echo 'monitoring canary against the same gates; rollback on breach (simulated)'"
+      }
+    }
+  }
+  post {
+    always {
+      archiveArtifacts artifacts: 'reports/**', allowEmptyArchive: true
+    }
+    failure {
+      echo 'Pipeline failed. If the quality gate blocked, read the report and docs/runbook-regression.md.'
+    }
+  }
+}

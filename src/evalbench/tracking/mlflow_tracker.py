@@ -52,8 +52,21 @@ class MlflowTracker:
         import mlflow  # noqa: PLC0415 - optional dependency
 
         self._mlflow = mlflow
+        self._experiment = experiment
+        self._experiment_ready = False
         mlflow.set_tracking_uri(tracking_uri)
-        mlflow.set_experiment(experiment)
+
+    def _ready(self) -> Any:
+        """Resolve the experiment lazily, on first use.
+
+        Constructing the tracker must not require a reachable server: the API and worker can
+        start while MLflow is still booting. A real outage then fails the logging call loudly
+        instead of preventing the service from starting.
+        """
+        if not self._experiment_ready:
+            self._mlflow.set_experiment(self._experiment)
+            self._experiment_ready = True
+        return self._mlflow
 
     def _git_sha(self) -> str:
         return os.environ.get("GIT_COMMIT") or os.environ.get("EVALBENCH_GIT_SHA") or "unknown"
@@ -61,7 +74,7 @@ class MlflowTracker:
     def log_run(
         self, record: RunRecord, results: Sequence[CaseResult], dataset: DatasetVersion
     ) -> str | None:
-        mlflow = self._mlflow
+        mlflow = self._ready()
         name = f"{record.application}@{record.application_version} on {record.dataset_ref}"
         with mlflow.start_run(run_name=name) as run:
             params = flatten("", record.config, {})
@@ -115,7 +128,7 @@ class MlflowTracker:
             return run_id
 
     def log_comparison(self, report: ComparisonReport, artifacts: Sequence[Path]) -> str | None:
-        mlflow = self._mlflow
+        mlflow = self._ready()
         with mlflow.start_run(
             run_name=f"compare {report.application}: {report.baseline_version} vs {report.candidate_version}"
         ) as run:
@@ -149,7 +162,7 @@ class MlflowTracker:
             return run_id
 
     def mark_baseline(self, record: RunRecord) -> None:
-        mlflow = self._mlflow
+        mlflow = self._ready()
         client = mlflow.tracking.MlflowClient()
         runs = mlflow.search_runs(
             filter_string=f"tags.`evalbench.run_key` = '{record.run_key}'", output_format="list"

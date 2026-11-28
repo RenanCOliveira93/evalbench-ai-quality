@@ -224,6 +224,15 @@ class TestWorkflow:
         assert "PASS" in html and "Forest plot" in html and "MOCK" in html
         assert (tmp_path / "tool_agent_A_vs_B.json").exists()
 
+    async def test_run_salt_forces_fresh_runs(self, services: Services) -> None:
+        first = await compare(services, "classifier", candidate_version="B", pairwise=False, gate=False)
+        again = await compare(services, "classifier", candidate_version="B", pairwise=False, gate=False)
+        salted = await compare(
+            services, "classifier", candidate_version="B", pairwise=False, gate=False, run_salt="trial-2"
+        )
+        assert again.candidate_run_key == first.candidate_run_key
+        assert salted.candidate_run_key != first.candidate_run_key
+
     async def test_regressed_candidate_is_blocked(self, services: Services, tmp_path: Path) -> None:
         report = await compare(services, "rag_faq", candidate_version="C", out_dir=tmp_path)
         assert report.gate and report.gate.decision == "block"

@@ -1,0 +1,160 @@
+# Local EvalBench stack. Everything runs offline with the mock provider by default.
+#   docker compose -f infra/docker-compose.yml up -d --build      (or: make up)
+# Credentials below are local development defaults; never reuse them anywhere else.
+name: evalbench
+
+x-evalbench-env: &evalbench-env
+  GIT_PYTHON_REFRESH: quiet
+  EVALBENCH_DATABASE_URL: postgresql+psycopg://evalbench:evalbench@postgres:5432/evalbench
+  EVALBENCH_REDIS_URL: redis://redis:6379/0
+  EVALBENCH_MLFLOW_TRACKING_URI: http://mlflow:5000
+  EVALBENCH_OTLP_ENDPOINT: http://otel-collector:4318
+  EVALBENCH_MOCK_LATENCY_SCALE: "1.0"
+  EVALBENCH_PROVIDER: ${EVALBENCH_PROVIDER:-mock}
+  EVALBENCH_MODEL: ${EVALBENCH_MODEL:-mock-llm-small}
+  EVALBENCH_JUDGE_PROVIDER: ${EVALBENCH_JUDGE_PROVIDER:-mock}
+  EVALBENCH_JUDGE_MODEL: ${EVALBENCH_JUDGE_MODEL:-mock-judge}
+  EVALBENCH_OPENAI_API_KEY: ${EVALBENCH_OPENAI_API_KEY:-}
+  EVALBENCH_ANTHROPIC_API_KEY: ${EVALBENCH_ANTHROPIC_API_KEY:-}
+  EVALBENCH_ANONYMIZATION_SALT: ${EVALBENCH_ANONYMIZATION_SALT:-change-me-local-only}
+  EVALBENCH_ALERT_WEBHOOK_URL: ${EVALBENCH_ALERT_WEBHOOK_URL:-}
+
+services:
+  postgres:
+    image: docker.io/library/postgres:16-alpine
+    environment:
+      POSTGRES_USER: evalbench
+      POSTGRES_PASSWORD: evalbench
+      POSTGRES_DB: evalbench
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    ports: ["5433:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U evalbench"]
+      interval: 5s
+      retries: 20
+
+  redis:
+    image: docker.io/library/redis:7.4-alpine
+    ports: ["6380:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 20
+
+  minio:
+    # Upstream minio/minio images are no longer published on public registries; this
+    # pinned community build runs the same server and creates buckets on start.
+    image: docker.io/bitnamilegacy/minio:2025.7.23
+    environment:
+      MINIO_ROOT_USER: evalbench
+      MINIO_ROOT_PASSWORD: evalbench-secret
+      MINIO_DEFAULT_BUCKETS: mlflow,evalbench
+    volumes:
+      - miniodata:/bitnami/minio/data
+    ports: ["9000:9000", "9001:9001"]
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:9000/minio/health/live"]
+      interval: 5s
+      retries: 20
+
+  mlflow:
+    build: ./mlflow
+    image: evalbench-mlflow:local
+    command: >
+      mlflow server --host 0.0.0.0 --port 5000
+      --backend-store-uri postgresql+psycopg2://evalbench:evalbench@postgres:5432/mlflow
+      --artifacts-destination s3://mlflow --serve-artifacts
+      --allowed-hosts "mlflow:5000,localhost:5001,127.0.0.1:5001,localhost:5000"
+    environment:
+      MLFLOW_S3_ENDPOINT_URL: http://minio:9000
+      AWS_ACCESS_KEY_ID: evalbench
+      AWS_SECRET_ACCESS_KEY: evalbench-secret
+    depends_on:
+      postgres: {condition: service_healthy}
+      minio: {condition: service_healthy}
+    ports: ["5001:5000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health', timeout=2)"]
+      interval: 5s
+      retries: 30
+
+  jaeger:
+    image: docker.io/jaegertracing/all-in-one:1.62.0
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+    ports: ["16686:16686"]
+
+  otel-collector:
+    image: docker.io/otel/opentelemetry-collector-contrib:0.115.1
+    command: ["--config=/etc/otelcol/config.yaml"]
+    volumes:
+      - ./otel-collector/config.yaml:/etc/otelcol/config.yaml:ro
+    depends_on: [jaeger]
+    ports: ["4318:4318"]
+
+  prometheus:
+    image: docker.io/prom/prometheus:v3.1.0
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
+    ports: ["9090:9090"]
+
+  grafana:
+    image: docker.io/grafana/grafana:11.4.0
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_SECURITY_ADMIN_PASSWORD: evalbench
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on: [prometheus]
+    ports: ["3001:3000"]
+
+  api:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile
+    image: evalbench:local
+    environment: *evalbench-env
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+      mlflow: {condition: service_healthy}
+      otel-collector: {condition: service_started}
+    ports: ["8010:8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 5s
+      retries: 30
+    volumes:
+      - reports:/app/.evalbench
+
+  worker:
+    image: evalbench:local
+    command: ["evalbench", "worker", "--metrics-port", "9100"]
+    restart: unless-stopped
+    environment: *evalbench-env
+    depends_on:
+      api: {condition: service_healthy}
+    volumes:
+      - reports:/app/.evalbench
+
+  jenkins:
+    profiles: ["ci"]
+    build: ./jenkins
+    image: evalbench-jenkins:local
+    environment:
+      JAVA_OPTS: -Djenkins.install.runSetupWizard=false -Dhudson.plugins.git.GitSCM.ALLOW_LOCAL_CHECKOUT=true
+      CASC_JENKINS_CONFIG: /var/jenkins_home/casc.yaml
+    volumes:
+      - ./jenkins/casc.yaml:/var/jenkins_home/casc.yaml:ro
+      - ..:/workspace/evalbench:ro
+    ports: ["8080:8080"]
+
+volumes:
+  pgdata:
+  miniodata:
+  reports:

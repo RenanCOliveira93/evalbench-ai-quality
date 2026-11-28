@@ -1,0 +1,37 @@
+# Jenkins Configuration as Code for the LOCAL demo controller only.
+# No security realm: never expose this controller beyond localhost.
+jenkins:
+  systemMessage: "EvalBench local CI (demo controller - localhost only)"
+  numExecutors: 2
+  mode: NORMAL
+unclassified:
+  location:
+    url: http://localhost:8080/
+jobs:
+  - script: >
+      pipelineJob('evalbench-quality-gate') {
+        description('Lint, tests, evaluation and A/B quality gate for one application candidate.')
+        parameters {
+          choiceParam('APPLICATION', ['rag_faq', 'tool_agent', 'classifier'], 'Application under test')
+          stringParam('CANDIDATE_VERSION', 'B', 'Version to evaluate (see config/apps.yaml)')
+          stringParam('BASELINE_VERSION', '', 'Empty = production baseline from config/apps.yaml')
+          stringParam('GATE_THRESHOLD', '0.02', 'Max tolerated task_success drop (absolute)')
+          stringParam('LATENCY_P95_MS', '4000', 'p95 latency budget in ms')
+          stringParam('COST_INCREASE_MAX', '0.15', 'Max relative increase of cost per successful task')
+          stringParam('GROUNDEDNESS_MIN', '0.90', 'Minimum groundedness (RAG)')
+          stringParam('COST_WAIVER', '', 'Written justification to waive the cost gate (requires approval)')
+          booleanParam('RUN_INTEGRATION', false, 'Run integration tests against the Compose services')
+          booleanParam('LOG_TO_MLFLOW', true, 'Log runs to the Compose MLflow server')
+        }
+        definition {
+          cpsScm {
+            scm {
+              git {
+                remote { url('file:///workspace/evalbench') }
+                branch('*/main')
+              }
+            }
+            scriptPath('jenkins/Jenkinsfile')
+          }
+        }
+      }

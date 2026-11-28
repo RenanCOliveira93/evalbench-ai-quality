@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: evalbench
+    folder: EvalBench
+    type: file
+    options:
+      path: /var/lib/grafana/dashboards

@@ -59,11 +59,21 @@ class InProcessQueue:
 class RedisQueue:
     LIST = "evalbench:jobs"
     STATUS = "evalbench:job:"
+    BLOCK_SECONDS = 5
+    RECONNECT_DELAY_SECONDS = 2.0
 
     def __init__(self, url: str) -> None:
         from redis import asyncio as aioredis  # noqa: PLC0415
 
-        self._redis = aioredis.from_url(url, decode_responses=True)
+        # A blocking BLPOP holds the socket for up to BLOCK_SECONDS; the socket read timeout
+        # must be longer or the client aborts a perfectly healthy idle wait.
+        self._redis = aioredis.from_url(
+            url,
+            decode_responses=True,
+            socket_timeout=self.BLOCK_SECONDS + 10,
+            socket_connect_timeout=5,
+            health_check_interval=30,
+        )
 
     async def submit(self, job_id: str, kind: str, payload: dict[str, Any]) -> str:
         created = await self._redis.set(
@@ -80,9 +90,18 @@ class RedisQueue:
         return None if raw is None else dict(json.loads(raw))
 
     async def work(self, handler: Handler, *, stop_after: int | None = None) -> int:
+        from redis.exceptions import ConnectionError as RedisConnectionError  # noqa: PLC0415
+        from redis.exceptions import TimeoutError as RedisTimeoutError  # noqa: PLC0415
+
         processed = 0
         while stop_after is None or processed < stop_after:
-            item = await self._redis.blpop([self.LIST], timeout=5)
+            try:
+                item = await self._redis.blpop([self.LIST], timeout=self.BLOCK_SECONDS)
+            except (RedisConnectionError, RedisTimeoutError) as exc:
+                # A broker restart or network blip must not kill the worker: wait and resume.
+                log.warning("queue unavailable (%s); retrying", exc)
+                await asyncio.sleep(self.RECONNECT_DELAY_SECONDS)
+                continue
             if item is None:
                 if stop_after is not None:
                     break

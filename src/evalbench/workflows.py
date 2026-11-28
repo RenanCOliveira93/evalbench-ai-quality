@@ -100,6 +100,7 @@ async def compare(
     waivers: dict[str, str] | None = None,
     out_dir: Path | None = None,
     alerts: AlertManager | None = None,
+    run_salt: str | None = None,
 ) -> ComparisonReport:
     s = services.settings
     entry = services.catalog.entry(application)
@@ -107,7 +108,7 @@ async def compare(
     baseline_version = baseline_version or entry.baseline
     parse_ref(dataset_ref)
     specs = [
-        RunSpec(dataset_ref=dataset_ref, application=application, version=v, split=split)
+        RunSpec(dataset_ref=dataset_ref, application=application, version=v, split=split, run_salt=run_salt)
         for v in (baseline_version, candidate_version)
     ]
     base_rec, cand_rec = await asyncio.gather(*(services.runner.run(spec) for spec in specs))

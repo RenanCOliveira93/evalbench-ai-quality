@@ -35,7 +35,7 @@ from evalbench.metrics import deterministic
 from evalbench.metrics.aggregate import summarize
 from evalbench.runners.idempotency import RunIdentity, make_identity
 from evalbench.runners.models import CaseResult, CaseStatus, RunRecord, RunSpec, RunStatus
-from evalbench.runners.resilience import ResilientProvider
+from evalbench.runners.resilience import ResilientProvider, bypass_cache_reads
 from evalbench.runners.store import ResultStore
 from evalbench.tracing import otel
 from evalbench.tracing import prometheus as prom
@@ -161,9 +161,11 @@ class ExperimentRunner:
         todo = [c for c in cases if c.case_id not in done]
         budget = _Budget(self.options.max_budget_usd)
         semaphore = asyncio.Semaphore(self.options.concurrency_limit)
-        await asyncio.gather(
-            *(self._guarded(semaphore, budget, run_key, dataset.task_type, app, rubrics, c) for c in todo)
-        )
+        # A salted run is a repeated trial: it must re-query providers, not replay the cache.
+        with bypass_cache_reads(spec.run_salt is not None):
+            await asyncio.gather(
+                *(self._guarded(semaphore, budget, run_key, dataset.task_type, app, rubrics, c) for c in todo)
+            )
         results = [r for r in self.store.case_results(run_key) if r.case_id in {c.case_id for c in cases}]
         gold = {c.case_id: c.expected_label for c in cases if c.expected_label}
         summary = summarize(

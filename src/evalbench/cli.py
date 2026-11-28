@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import os
 import sys
 from pathlib import Path
 from typing import Annotated, Any
@@ -315,10 +316,27 @@ def review_import(path: Path) -> None:
 # services
 # ---------------------------------------------------------------------------------------------
 @app.command()
-def worker(max_jobs: Annotated[int | None, typer.Option()] = None) -> None:
-    """Process jobs from the Redis queue (EVALBENCH_REDIS_URL)."""
+def worker(
+    max_jobs: Annotated[int | None, typer.Option()] = None,
+    metrics_port: Annotated[
+        int | None, typer.Option(help="Expose Prometheus /metrics on this port (0 = disabled)")
+    ] = None,
+) -> None:
+    """Process jobs from the Redis queue (EVALBENCH_REDIS_URL).
+
+    Evaluation metrics are produced in this process, so it serves its own ``/metrics`` for
+    Prometheus to scrape (``--metrics-port`` or ``EVALBENCH_WORKER_METRICS_PORT``).
+    """
     from evalbench.jobs import handle  # noqa: PLC0415
     from evalbench.runners.queue import RedisQueue  # noqa: PLC0415
+    from evalbench.tracing.prometheus import REGISTRY  # noqa: PLC0415
+
+    env_port = int(os.environ.get("EVALBENCH_WORKER_METRICS_PORT", "0"))
+    port = metrics_port if metrics_port is not None else env_port
+    if port:
+        from prometheus_client import start_http_server  # noqa: PLC0415
+
+        start_http_server(port, registry=REGISTRY)
 
     services = _services()
     if not services.settings.redis_url:

@@ -134,6 +134,14 @@ class TestExecution:
         assert ops["latency_p95_ms"] is None and ops["latency_samples"] == 0  # no fake 0 ms latency
         assert ops["cost_list_total_usd"] and ops["cost_total_usd"] == 0
 
+    async def test_salted_trial_bypasses_cache_reads(self, tmp_path: Path) -> None:
+        svc = svc_with(tmp_path)
+        spec = RunSpec(dataset_ref="support-intents@1.0.0", application="classifier", version="A")
+        await svc.runner.run(spec)
+        trial = await svc.runner.run(spec.model_copy(update={"run_salt": "trial-2"}))
+        ops = trial.summary.operational if trial.summary else {}
+        assert ops["cache_hit_rate"] == 0.0 and ops["latency_samples"] > 0
+
     async def test_retries_are_recorded(self, tmp_path: Path) -> None:
         svc = svc_with(
             tmp_path, mock_transient_failure_rate=1.0, retry_base_delay_seconds=0, retry_max_delay_seconds=0

@@ -3,12 +3,32 @@
 from __future__ import annotations
 
 import time
+from collections.abc import Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 
 from evalbench.adapters.providers.base import CompletionRequest, CompletionResponse, ModelProvider
 from evalbench.adapters.providers.pricing import PriceTable
 from evalbench.runners.cache import NullCache, ResponseCache
 from evalbench.runners.retry import RetryOutcome, RetryPolicy, call_with_retry
 from evalbench.tracing import otel
+
+_BYPASS_CACHE_READS: ContextVar[bool] = ContextVar("evalbench_bypass_cache_reads", default=False)
+
+
+@contextmanager
+def bypass_cache_reads(enabled: bool = True) -> Iterator[None]:
+    """Within this context, never *serve* cached responses (fresh responses are still stored).
+
+    Used for repeated trials (``run_salt``): a trial that replays yesterday's cached answers
+    measures nothing new -- no latency, no variance, no provider behaviour. Asyncio tasks
+    created inside the context inherit the flag.
+    """
+    token = _BYPASS_CACHE_READS.set(enabled)
+    try:
+        yield
+    finally:
+        _BYPASS_CACHE_READS.reset(token)
 
 
 class ResilientProvider:
@@ -46,7 +66,8 @@ class ResilientProvider:
             },
         ) as s:
             started = time.perf_counter()
-            cached = await self.cache.get(key) if cacheable else None
+            read_cache = cacheable and not _BYPASS_CACHE_READS.get()
+            cached = await self.cache.get(key) if read_cache else None
             if cached is not None:
                 response = cached.model_copy(
                     update={

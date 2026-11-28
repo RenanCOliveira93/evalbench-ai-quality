@@ -1,0 +1,31 @@
+groups:
+  - name: evalbench-regressions
+    rules:
+      - alert: EvalBenchGateBlocked
+        expr: evalbench_gate_passed == 0
+        for: 0m
+        labels:
+          severity: page
+        annotations:
+          summary: "Quality gate blocked {{ $labels.application }} candidate {{ $labels.candidate }}"
+          runbook: "docs/runbook-regression.md"
+      - alert: EvalBenchRegressionDetected
+        expr: increase(evalbench_regressions_total[1h]) > 0
+        labels:
+          severity: ticket
+        annotations:
+          summary: "Blocking regression on {{ $labels.application }} (rule {{ $labels.rule }})"
+      - alert: EvalBenchTaskSuccessLow
+        expr: evalbench_quality_metric{metric="task_success"} < 0.5
+        for: 5m
+        labels:
+          severity: ticket
+        annotations:
+          summary: "task_success of {{ $labels.application }}@{{ $labels.version }} below 0.5"
+      - alert: EvalBenchHighRetryRate
+        expr: sum by (application) (rate(evalbench_retries_total[10m])) > 1
+        for: 10m
+        labels:
+          severity: ticket
+        annotations:
+          summary: "Provider retries elevated for {{ $labels.application }} (rate limits or outages?)"

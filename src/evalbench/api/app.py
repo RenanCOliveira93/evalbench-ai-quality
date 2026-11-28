@@ -43,6 +43,7 @@ class CompareRequest(BaseModel):
     dataset_ref: str | None = None
     threshold_overrides: dict[str, float] = Field(default_factory=dict)
     waivers: dict[str, str] = Field(default_factory=dict)
+    run_salt: str | None = Field(None, description="Force fresh runs instead of reusing stored ones.")
 
 
 class ApproveRequest(BaseModel):
