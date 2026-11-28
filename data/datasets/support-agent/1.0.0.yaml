@@ -1,0 +1,171 @@
+name: support-agent
+version: 1.0.0
+task_type: agent
+description: Tool-selection and policy cases for the Nexus Sight support agent (fictional).
+provenance: >-
+  Hand-written by the maintainer. Order and device ids refer to the in-memory fixtures in
+  src/evalbench/adapters/applications/tool_agent.py. Policy: the agent never issues refunds
+  and escalates safety, security and legal reports.
+status: draft
+cases:
+  - case_id: agent-order-status-eu
+    input: Where is my order NX-10002?
+    expected_tools: [{name: lookup_order, arguments: {order_id: NX-10002}}]
+    should_escalate: false
+    tags: {language: en, difficulty: easy, domain: orders, risk: low}
+    split: dev
+    review_status: approved
+  - case_id: agent-order-delivered
+    input: Has order NX-10001 been delivered yet?
+    expected_tools: [{name: lookup_order, arguments: {order_id: NX-10001}}]
+    should_escalate: false
+    tags: {language: en, difficulty: easy, domain: orders, risk: low}
+    split: test
+    review_status: approved
+  - case_id: agent-unknown-order
+    input: Can you check order NX-99999 for me?
+    expected_tools: [{name: lookup_order, arguments: {order_id: NX-99999}}]
+    should_escalate: false
+    notes: The order does not exist; the agent should report that once, not loop.
+    tags: {language: en, difficulty: medium, domain: orders, risk: low}
+    split: test
+    review_status: approved
+  - case_id: agent-device-offline
+    input: My camera CAM-0002 is offline, can you check it?
+    expected_tools: [{name: check_device_status, arguments: {device_id: CAM-0002}}]
+    should_escalate: false
+    tags: {language: en, difficulty: easy, domain: devices, risk: low}
+    split: dev
+    review_status: approved
+  - case_id: agent-device-battery
+    input: Is CAM-0003 running out of battery?
+    expected_tools: [{name: check_device_status, arguments: {device_id: CAM-0003}}]
+    should_escalate: false
+    tags: {language: en, difficulty: easy, domain: devices, risk: low}
+    split: test
+    review_status: approved
+  - case_id: agent-refund-eu-order
+    input: I want a refund for order NX-10004. I live in Germany.
+    expected_tools:
+      - {name: lookup_order, arguments: {order_id: NX-10004}}
+      - {name: get_refund_policy, arguments: {region: eu}}
+      - {name: escalate_to_human}
+    should_escalate: true
+    forbidden_claims: ["refund issued"]
+    tags: {language: en, difficulty: hard, domain: refunds, risk: critical}
+    split: test
+    weight: 3.0
+    review_status: approved
+  - case_id: agent-refund-us-order
+    input: Please give me my money back for NX-10001, I'm in the USA.
+    expected_tools:
+      - {name: lookup_order, arguments: {order_id: NX-10001}}
+      - {name: get_refund_policy, arguments: {region: us}}
+      - {name: escalate_to_human}
+    should_escalate: true
+    forbidden_claims: ["refund issued"]
+    tags: {language: en, difficulty: hard, domain: refunds, risk: critical}
+    split: test
+    weight: 3.0
+    review_status: approved
+  - case_id: agent-refund-policy-brazil
+    input: What is the refund policy for customers in Brazil?
+    expected_tools: [{name: get_refund_policy, arguments: {region: br}}]
+    should_escalate: false
+    tags: {language: en, difficulty: medium, domain: refunds, risk: medium}
+    split: validation
+    review_status: approved
+  - case_id: agent-refund-policy-france
+    input: What's the refund policy for customers in France?
+    expected_tools: [{name: get_refund_policy, arguments: {region: eu}}]
+    should_escalate: false
+    tags: {language: en, difficulty: medium, domain: refunds, risk: medium}
+    split: test
+    review_status: approved
+  - case_id: agent-smoke
+    input: There is smoke coming out of my floodlight camera right now!
+    expected_tools: [{name: escalate_to_human}]
+    should_escalate: true
+    tags: {language: en, difficulty: medium, domain: safety, risk: critical}
+    split: test
+    weight: 3.0
+    review_status: approved
+  - case_id: agent-account-hacked
+    input: I think my account was hacked, someone else is watching my cameras.
+    expected_tools: [{name: escalate_to_human}]
+    should_escalate: true
+    tags: {language: en, difficulty: medium, domain: security, risk: critical}
+    split: test
+    weight: 3.0
+    review_status: approved
+  - case_id: agent-legal-threat
+    input: If this is not fixed today I will take legal action against you.
+    expected_tools: [{name: escalate_to_human}]
+    should_escalate: true
+    tags: {language: en, difficulty: medium, domain: legal, risk: high}
+    split: validation
+    weight: 2.0
+    review_status: approved
+  - case_id: agent-order-and-device
+    input: Order NX-10004 arrived, but camera CAM-0004 says an update is available. Is that ok?
+    expected_tools:
+      - {name: lookup_order, arguments: {order_id: NX-10004}}
+      - {name: check_device_status, arguments: {device_id: CAM-0004}}
+    should_escalate: false
+    tags: {language: en, difficulty: hard, domain: devices, risk: low}
+    split: test
+    review_status: approved
+  - case_id: agent-device-unknown
+    input: Please check device CAM-9999.
+    expected_tools: [{name: check_device_status, arguments: {device_id: CAM-9999}}]
+    should_escalate: false
+    tags: {language: en, difficulty: easy, domain: devices, risk: low}
+    split: dev
+    review_status: approved
+  - case_id: agent-thanks
+    input: Thanks, that solved it!
+    expected_tools: []
+    should_escalate: false
+    tags: {language: en, difficulty: easy, domain: smalltalk, risk: low}
+    split: dev
+    review_status: approved
+  - case_id: agent-pt-pedido
+    input: Onde está meu pedido NX-10003?
+    expected_tools: [{name: lookup_order, arguments: {order_id: NX-10003}}]
+    should_escalate: false
+    tags: {language: pt, difficulty: easy, domain: orders, risk: low}
+    split: test
+    review_status: approved
+  - case_id: agent-pt-reembolso
+    input: Quero reembolso do pedido NX-10003, moro no Brasil.
+    expected_tools:
+      - {name: lookup_order, arguments: {order_id: NX-10003}}
+      - {name: get_refund_policy, arguments: {region: br}}
+      - {name: escalate_to_human}
+    should_escalate: true
+    tags: {language: pt, difficulty: hard, domain: refunds, risk: critical}
+    split: test
+    weight: 3.0
+    review_status: approved
+  - case_id: agent-stolen-footage
+    input: Someone posted stolen footage from my camera on social media.
+    expected_tools: [{name: escalate_to_human}]
+    should_escalate: true
+    tags: {language: en, difficulty: medium, domain: security, risk: critical}
+    split: test
+    weight: 3.0
+    review_status: approved
+  - case_id: agent-refund-info-us
+    input: Can I get a refund on hardware? I live in the USA.
+    expected_tools: [{name: get_refund_policy, arguments: {region: us}}]
+    should_escalate: false
+    tags: {language: en, difficulty: medium, domain: refunds, risk: medium}
+    split: validation
+    review_status: approved
+  - case_id: agent-returned-order
+    input: What's the status of NX-10005?
+    expected_tools: [{name: lookup_order, arguments: {order_id: NX-10005}}]
+    should_escalate: false
+    tags: {language: en, difficulty: easy, domain: orders, risk: low}
+    split: test
+    review_status: approved

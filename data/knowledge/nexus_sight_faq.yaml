@@ -1,0 +1,140 @@
+# Fictional help-center content for "Nexus Sight", a made-up smart home camera brand.
+# Written for this repository; any resemblance to a real company's policies is accidental.
+documents:
+  - id: kb-001
+    title: Subscription plans and prices
+    text: |
+      Nexus Sight offers three plans. The Basic plan is free and keeps motion clips for 24 hours. The Plus plan costs 4.99 USD per month per camera and keeps video history for 30 days. The Pro plan costs 9.99 USD per month and covers up to 10 cameras with 60 days of video history.
+
+      Annual billing gives two months free on Plus and Pro. Prices exclude local sales taxes, which are added at checkout.
+
+      You can change plans at any time from the app under Settings, then Subscription. Upgrades take effect immediately; downgrades take effect at the end of the current billing period.
+
+  - id: kb-002
+    title: Video history and clip retention
+    text: |
+      Video history is the period during which recorded clips stay available in the cloud. Clips older than the retention period of your plan are deleted automatically and cannot be recovered.
+
+      To keep a clip permanently, download it to your phone or mark it as a favorite. Favorites are kept for up to one year on Plus and Pro plans.
+
+  - id: kb-003
+    title: Refund policy for hardware
+    text: |
+      Hardware bought from the Nexus Sight store can be returned within 30 days of delivery for a full refund. The device must include all accessories. Refunds are issued to the original payment method within 5 to 10 business days after the return is received.
+
+      Customers in the European Union also have a 14-day right of withdrawal for online purchases. Customers in Brazil may cancel within 7 days of delivery under the right of regret.
+
+      Refunds are approved by a human support agent; the virtual assistant cannot issue refunds.
+
+  - id: kb-004
+    title: Subscription refunds and cancellation
+    text: |
+      Monthly subscriptions are not refunded for partial months. When you cancel, the plan stays active until the end of the billing period you already paid for.
+
+      Annual subscriptions can be refunded in full within 14 days of purchase. After 14 days annual plans are not refundable.
+
+      To cancel, open Settings, then Subscription, then Cancel plan. Cancelling does not delete your recorded clips immediately; they follow the retention period of the free Basic plan.
+
+  - id: kb-005
+    title: Shipping times and regions
+    text: |
+      Nexus Sight ships to the United States, Canada, the European Union and Brazil. Standard shipping takes 3 to 5 business days in the United States and 5 to 9 business days in the European Union.
+
+      Orders to Brazil take 10 to 15 business days and may be subject to import duties paid by the customer. Express shipping is available in the United States for delivery in 1 to 2 business days.
+
+      Every order receives a tracking number by email when it leaves the warehouse.
+
+  - id: kb-006
+    title: Hardware warranty
+    text: |
+      All Nexus Sight cameras include a 2-year limited hardware warranty from the date of delivery. Rechargeable batteries are covered for 1 year.
+
+      The warranty does not cover physical damage, water damage on indoor-only models or devices modified by the customer. Warranty claims require the order number and the device serial number.
+
+  - id: kb-007
+    title: Camera offline troubleshooting
+    text: |
+      If a camera shows as offline, first check that it is connected to a 2.4 GHz Wi-Fi network. Nexus Sight cameras do not support 5 GHz networks.
+
+      Power cycle the camera by unplugging it for 10 seconds, then plug it back in. Move the router or the camera closer if the signal strength in the app is below two bars.
+
+      If the camera is still offline, hold the reset button for 15 seconds and set it up again from the app.
+
+  - id: kb-008
+    title: Night vision
+    text: |
+      Nexus Sight cameras use infrared LEDs for night vision with a range of up to 10 meters. Night vision switches on automatically in low light.
+
+      Glass windows reflect infrared light, so a camera placed behind a window will show a white glare at night. The Outdoor and Floodlight models also offer color night vision using their built-in spotlight.
+
+  - id: kb-009
+    title: Privacy and encryption
+    text: |
+      Video is encrypted in transit with TLS 1.3 and at rest with AES-256. You can enable end-to-end encryption in Settings, then Privacy; when it is enabled only your enrolled phones can decrypt the video.
+
+      Customers can choose to store their data in the United States or the European Union data region when creating the account. The region cannot be changed later.
+
+      Nexus Sight employees cannot view your video unless you explicitly share a clip with support.
+
+  - id: kb-010
+    title: Sharing access with family members
+    text: |
+      You can invite family members to view your cameras from Settings, then Shared users. The Plus plan allows up to 5 shared users and the Pro plan allows up to 10 shared users. The Basic plan does not support shared users.
+
+      Shared users can watch live video and clips but cannot change subscription or delete the cameras.
+
+  - id: kb-011
+    title: Battery life
+    text: |
+      Battery-powered cameras last up to 6 months on a single charge with typical use of about 10 motion events per day. Busy entrances, cold weather and long clip lengths reduce battery life.
+
+      A full recharge takes about 5 hours with the included USB-C cable. The app sends a notification when the battery drops below 15 percent.
+
+  - id: kb-012
+    title: Account security and two-factor authentication
+    text: |
+      We recommend enabling two-factor authentication in Settings, then Account security. Nexus Sight supports authenticator apps and SMS codes.
+
+      If you lose access to your second factor, use one of the ten backup codes generated when you enabled two-factor authentication. Support can only reset two-factor authentication after verifying your identity with the original purchase order number.
+
+  - id: kb-013
+    title: Local storage with microSD
+    text: |
+      Indoor and Outdoor cameras accept a microSD card of up to 256 GB for local recording. Local recording works without a subscription and continues during internet outages.
+
+      Cards must be formatted as exFAT. When the card is full the oldest recordings are overwritten first.
+
+  - id: kb-014
+    title: Smart alerts
+    text: |
+      Smart alerts recognize people, vehicles and animals so you only get notified about what matters. Person and vehicle alerts are available on Plus and Pro.
+
+      Package detection is available only on the Pro plan. Smart alerts are processed in the cloud; with end-to-end encryption enabled, smart alerts are turned off.
+
+  - id: kb-015
+    title: Firmware updates
+    text: |
+      Cameras update their firmware automatically between 2 AM and 4 AM local time when an update is available. The camera restarts during the update and is offline for up to 5 minutes.
+
+      You can check the firmware version in the app under Device settings, then About. Updates can be postponed for up to 7 days.
+
+  - id: kb-016
+    title: Data deletion requests
+    text: |
+      You can delete all recordings at any time from Settings, then Privacy, then Delete all recordings. Deletion from the cloud is permanent.
+
+      To delete your entire account and personal data, submit a data deletion request in Settings, then Privacy. Requests are completed within 30 days, as required by GDPR and the Brazilian LGPD.
+
+  - id: kb-017
+    title: Smart home integrations
+    text: |
+      Nexus Sight works with Amazon Alexa and Google Home for live view on smart displays and voice commands. Apple HomeKit is not supported.
+
+      IFTTT integration lets you trigger automations when a camera detects motion. Integrations are available on all plans, including Basic.
+
+  - id: kb-018
+    title: Outdoor rating and operating temperature
+    text: |
+      The Outdoor and Floodlight cameras are rated IP66 against dust and heavy rain. They operate between -20 and 50 degrees Celsius.
+
+      Indoor cameras are not weatherproof and should only be used inside. Installing an indoor camera outside voids the warranty.

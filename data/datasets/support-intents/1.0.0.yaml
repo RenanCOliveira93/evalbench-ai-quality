@@ -1,0 +1,39 @@
+name: support-intents
+version: 1.0.0
+task_type: classifier
+description: Intent labels for incoming Nexus Sight support messages (English and Portuguese).
+provenance: >-
+  Hand-written by the maintainer in the style of support tickets; contact details were
+  replaced by pseudonyms with the anonymizer before approval.
+status: draft
+cases:
+  - {case_id: cls-double-charge, input: "I was charged twice for my subscription this month.", expected_label: billing, tags: {language: en, difficulty: easy, domain: billing, risk: medium}, split: test, review_status: approved}
+  - {case_id: cls-invoice, input: "Where can I download the invoice for my last payment?", expected_label: billing, tags: {language: en, difficulty: easy, domain: billing, risk: low}, split: dev, review_status: approved}
+  - {case_id: cls-refund-request, input: "I would like a refund for the camera, it is not what I expected.", expected_label: billing, tags: {language: en, difficulty: medium, domain: billing, risk: medium}, split: test, review_status: approved}
+  - {case_id: cls-card-declined, input: "My card keeps getting declined when I try to upgrade to Pro.", expected_label: billing, tags: {language: en, difficulty: medium, domain: billing, risk: low}, split: validation, review_status: approved}
+  - {case_id: cls-offline, input: "The camera shows offline since yesterday.", expected_label: technical, tags: {language: en, difficulty: easy, domain: technical, risk: low}, split: test, review_status: approved}
+  - {case_id: cls-wifi, input: "It won't connect to my wifi network.", expected_label: technical, tags: {language: en, difficulty: easy, domain: technical, risk: low}, split: dev, review_status: approved}
+  - {case_id: cls-blurry, input: "The video is blurry at night and the app crashes when I open clips.", expected_label: technical, tags: {language: en, difficulty: medium, domain: technical, risk: low}, split: test, review_status: approved}
+  - {case_id: cls-battery-drain, input: "Battery drains in two days after the last update.", expected_label: technical, tags: {language: en, difficulty: medium, domain: technical, risk: low}, split: test, review_status: approved}
+  - {case_id: cls-tracking, input: "My package has not arrived and the tracking number does not work.", expected_label: shipping, tags: {language: en, difficulty: easy, domain: shipping, risk: low}, split: test, review_status: approved}
+  - {case_id: cls-delivery-date, input: "When will my order be shipped?", expected_label: shipping, tags: {language: en, difficulty: medium, domain: shipping, risk: low}, split: validation, review_status: approved}
+  - {case_id: cls-courier, input: "The courier left the box at the wrong address.", expected_label: shipping, tags: {language: en, difficulty: hard, domain: shipping, risk: low}, split: test, review_status: approved}
+  - {case_id: cls-password, input: "I forgot my password and the reset email never comes.", expected_label: account, tags: {language: en, difficulty: easy, domain: account, risk: medium}, split: test, review_status: approved}
+  - {case_id: cls-locked, input: "My account is locked after too many sign in attempts.", expected_label: account, tags: {language: en, difficulty: medium, domain: account, risk: medium}, split: test, review_status: approved}
+  - {case_id: cls-2fa, input: "How do I turn on two-factor authentication?", expected_label: account, tags: {language: en, difficulty: medium, domain: account, risk: low}, split: dev, review_status: approved}
+  - {case_id: cls-cancel, input: "Please cancel my Plus plan.", expected_label: cancellation, tags: {language: en, difficulty: easy, domain: cancellation, risk: medium}, split: test, review_status: approved}
+  - {case_id: cls-end-plan, input: "I want to end my plan at the end of this month.", expected_label: cancellation, tags: {language: en, difficulty: medium, domain: cancellation, risk: medium}, split: test, review_status: approved}
+  - {case_id: cls-unsubscribe, input: "How do I unsubscribe from the Pro subscription?", expected_label: cancellation, tags: {language: en, difficulty: medium, domain: cancellation, risk: medium}, split: validation, review_status: approved}
+  - {case_id: cls-delete-recordings, input: "Delete all my recordings from your servers.", expected_label: privacy, tags: {language: en, difficulty: easy, domain: privacy, risk: high}, split: test, review_status: approved}
+  - {case_id: cls-personal-data, input: "What personal data do you keep about me?", expected_label: privacy, tags: {language: en, difficulty: medium, domain: privacy, risk: high}, split: test, review_status: approved}
+  - {case_id: cls-gdpr, input: "I am sending a GDPR request for a copy of my information.", expected_label: privacy, tags: {language: en, difficulty: medium, domain: privacy, risk: high}, split: dev, review_status: approved}
+  - {case_id: cls-other-feature, input: "Do you plan to release a solar panel accessory?", expected_label: other, tags: {language: en, difficulty: medium, domain: other, risk: low}, split: test, review_status: approved}
+  - {case_id: cls-other-praise, input: "Just wanted to say the new app design looks great!", expected_label: other, tags: {language: en, difficulty: hard, domain: other, risk: low}, split: validation, review_status: approved}
+  - {case_id: cls-pt-cobranca, input: "Fui cobrado duas vezes na fatura deste mês.", expected_label: billing, tags: {language: pt, difficulty: medium, domain: billing, risk: medium}, split: test, review_status: approved}
+  - {case_id: cls-pt-conecta, input: "A câmera não conecta mais no roteador.", expected_label: technical, tags: {language: pt, difficulty: medium, domain: technical, risk: low}, split: test, review_status: approved}
+  - {case_id: cls-pt-entrega, input: "Meu pedido ainda não chegou, qual o prazo de entrega?", expected_label: shipping, tags: {language: pt, difficulty: medium, domain: shipping, risk: low}, split: test, review_status: approved}
+  - {case_id: cls-pt-senha, input: "Não consigo acessar minha conta, esqueci a senha.", expected_label: account, tags: {language: pt, difficulty: medium, domain: account, risk: medium}, split: test, review_status: approved}
+  - {case_id: cls-pt-cancelar, input: "Quero cancelar minha assinatura.", expected_label: cancellation, tags: {language: pt, difficulty: easy, domain: cancellation, risk: medium}, split: test, review_status: approved}
+  - {case_id: cls-pt-dados, input: "Quero excluir todos os meus dados pessoais conforme a LGPD.", expected_label: privacy, tags: {language: pt, difficulty: medium, domain: privacy, risk: high}, split: test, review_status: approved}
+  - {case_id: cls-pt-bateria, input: "A bateria da câmera acaba muito rápido.", expected_label: technical, tags: {language: pt, difficulty: medium, domain: technical, risk: low}, split: validation, review_status: approved}
+  - {case_id: cls-mixed-cancel-refund, input: "Cancel my subscription and refund the last charge.", expected_label: cancellation, notes: "Primary intent is cancellation; billing is secondary.", tags: {language: en, difficulty: hard, domain: cancellation, risk: medium}, split: test, review_status: approved}
