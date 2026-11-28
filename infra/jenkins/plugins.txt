@@ -40,6 +40,7 @@ mina-sshd-api-common:2.20.1-199.v8ce76b_c93542
 mina-sshd-api-core:2.20.1-199.v8ce76b_c93542
 nimbus-jose-jwt-api:10.10-12.vd4e6d651b_7f7
 pipeline-build-step:605.v00486e8f4b_3e
+pipeline-graph-view:1053.v9df19e6ceed2
 pipeline-groovy-lib:822.vc95f70dea_db_7
 pipeline-input-step:568.v0c9db_2652741
 pipeline-milestone-step:152.v6e22b_8cfc66c

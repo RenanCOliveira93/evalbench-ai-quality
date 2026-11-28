@@ -46,6 +46,9 @@ pipeline {
     }
     stage('Setup') {
       steps {
+        // The workspace is reused between builds: start from an empty reports/ so a build never
+        // archives (or publishes) another build's report.
+        sh 'rm -rf reports && mkdir -p reports'
         sh 'uv sync --frozen --python 3.12'
       }
     }
