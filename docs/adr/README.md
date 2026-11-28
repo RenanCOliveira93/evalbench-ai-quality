@@ -3,7 +3,7 @@
 Short records of decisions that shape EvalBench, with their alternatives and consequences.
 
 | ADR | Decision |
-|---|---|
+| --- | --- |
 | [0001](0001-package-layout.md) | Package layout under `src/evalbench/` |
 | [0002](0002-idempotency-key.md) | Idempotency key from dataset, application version and config hash |
 | [0003](0003-cache-separated-from-results.md) | Response cache kept separate from measured results |

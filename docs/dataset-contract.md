@@ -31,7 +31,7 @@ cases:
 ## Fields
 
 | Field | Required for | Meaning |
-|---|---|---|
+| --- | --- | --- |
 | `case_id` | all | Stable identifier. Pairing across versions relies on it. |
 | `input` | all | Question or task given to the application |
 | `expected_answer` | RAG (optional) | Reference answer, shown to the `answer_quality` judge |
@@ -92,7 +92,7 @@ version whose stored payload no longer matches its hash.
 ## Versioning
 
 | Change | Bump | Comparable with the previous version? |
-|---|---|---|
+| --- | --- | --- |
 | Fix a wrong label, fact or source | PATCH | No: scores change meaning. Re-baseline. |
 | Add cases, add tags | MINOR | No for aggregate scores. Yes per shared `case_id`. |
 | Change task type, split policy or semantics of fields | MAJOR | No |
@@ -106,7 +106,7 @@ All content is synthetic and refers to the fictional product *Nexus Sight* (home
 cameras). No data from real companies, customers or employers is included.
 
 | Dataset | Task | Cases | Splits (dev / validation / test) | Languages |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | `nexus-faq@1.0.0` | RAG over `data/knowledge/nexus_sight_faq.yaml` (18 documents) | 30 | 7 / 6 / 17 | 27 en, 3 pt |
 | `support-agent@1.0.0` | tool agent (orders, devices, refunds, escalation) | 20 | 4 / 3 / 13 | 18 en, 2 pt |
 | `support-intents@1.0.0` | intent classifier | 30 | 4 / 5 / 21 | 23 en, 7 pt |

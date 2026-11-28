@@ -17,7 +17,7 @@ arrives.
 3. Look at the **quality gate** table and note which rule blocked and why:
 
 | Blocking rule | Go to |
-|---|---|
+| --- | --- |
 | `task_success_no_regression` | §1 |
 | `groundedness_floor`, `zero_critical_forbidden_claims` | §2 |
 | `zero_critical_policy_violations` | §3 |
@@ -88,7 +88,7 @@ prompt. Do not relax the rule: it is `overridable: false`.
 A blocking rule couldn't be evaluated. Common causes:
 
 | Metric | Cause | Fix |
-|---|---|---|
+| --- | --- | --- |
 | `latency_p95_ms` | every call was a cache hit | re-run with `run_salt` (bypasses cache reads) or `EVALBENCH_CACHE_ENABLED=false` |
 | `cost_per_success_usd` | model not in `config/pricing.yaml` | add the price and re-run |
 | `*_critical_count` | no high or critical cases in the evaluated split | run the full split; never gate on `dev` only |

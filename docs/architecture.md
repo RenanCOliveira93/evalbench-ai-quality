@@ -93,7 +93,7 @@ flowchart LR
 ## Package layout
 
 | Path | Responsibility |
-|---|---|
+| --- | --- |
 | `src/evalbench/datasets` | Case schema, registry (draft → approved → deprecated), lockfile, PII anonymizer |
 | `src/evalbench/adapters/applications` | Systems under test: FAQ RAG, tool agent, classifier, generic HTTP app; local retrieval stack |
 | `src/evalbench/adapters/providers` | Model providers (mock + OpenAI, Anthropic, Ollama over HTTP), price table |
@@ -117,7 +117,7 @@ distribution. See [ADR 0001](adr/0001-package-layout.md).
 ## Local stack (Docker Compose)
 
 | Service | Purpose | Host port |
-|---|---|---|
+| --- | --- | --- |
 | `api` | EvalBench HTTP API (`/docs` for OpenAPI) | 8010 |
 | `worker` | Executes queued runs and comparisons; serves `/metrics` for Prometheus | — |
 | `postgres` | Results, datasets, reviews; MLflow backend store | 5433 |

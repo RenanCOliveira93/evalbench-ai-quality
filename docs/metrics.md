@@ -12,7 +12,7 @@ construction.
 ## RAG
 
 | Metric | Definition | Direction | Not applicable when |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `precision_at_k` | Share of retrieved passages whose document is in `relevant_doc_ids` | ↑ | no relevant docs defined |
 | `recall_at_k` | Share of relevant documents found among retrieved passages | ↑ | no relevant docs defined |
 | `mrr` | 1 / rank of the first relevant passage | ↑ | no relevant docs defined |
@@ -41,7 +41,7 @@ the concrete wrong phrasings they fear.
 ### Judged RAG metrics (LLM-as-a-Judge)
 
 | Metric | Rubric | Scale | Pass threshold | Judge sees |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | `groundedness` / `groundedness_pass` | `groundedness@1.0.0` | 1–5 | 4 | question, answer, retrieved context |
 | `answer_quality` / `answer_quality_pass` | `answer_quality@1.0.0` | 1–5 | 4 | question, answer, reference |
 | `answer_relevance` / `answer_relevance_pass` | `answer_relevance@1.0.0` | 1–5 | 3 | question, answer |
@@ -53,7 +53,7 @@ rubric `pairwise_preference@1.0.0` produces the blind win rate reported in compa
 ## Agents
 
 | Metric | Definition | Direction |
-|---|---|---|
+| --- | --- | --- |
 | `tool_selection_accuracy` | Jaccard overlap of expected and called tool names: missing *and* unnecessary tools both lower it | ↑ |
 | `argument_correctness` | Share of expected tool calls made with the expected arguments | ↑ |
 | `escalation_correct` | 1 if the agent escalated exactly when `should_escalate` says it should | ↑ |
@@ -72,7 +72,7 @@ runs on the `dev` split may show it.
 ## Classifiers
 
 | Metric | Definition |
-|---|---|
+| --- | --- |
 | `accuracy` / `task_success` | Predicted label equals `expected_label` |
 | `format_valid` | The label is one of the allowed labels |
 | confusion matrix, per-class precision / recall / F1, macro-F1 | Computed in the run summary, shown in reports and logged to MLflow |
@@ -82,7 +82,7 @@ runs on the `dev` split may show it.
 Computed from spans, **excluding fully cached cases** for latency:
 
 | Metric | Meaning |
-|---|---|
+| --- | --- |
 | `latency_p50_ms`, `latency_p95_ms`, `latency_p99_ms`, `latency_samples` | End-to-end application latency per case (the judge is excluded) |
 | `cost_total_usd`, `cost_list_total_usd` | Application provider cost actually paid, and without the cache |
 | `cost_per_case_usd`, `cost_per_success_usd` | Cost divided by cases, and by successful cases (the unit-economics metric gated at +15%) |
@@ -94,7 +94,7 @@ Computed from spans, **excluding fully cached cases** for latency:
 ## Statistics used in comparisons
 
 | Tool | Used for | Notes |
-|---|---|---|
+| --- | --- | --- |
 | Weighted mean + bootstrap percentile CI | Every metric | 2000 resamples, seeded |
 | Paired bootstrap CI of `B − A` | Every metric in a comparison | Pairing removes case-difficulty variance |
 | Exact sign test (McNemar for binary) | p-value on discordant pairs | Reported next to W/L/T |

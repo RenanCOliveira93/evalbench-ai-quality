@@ -7,7 +7,7 @@ developer machine or inside a private CI network, **not** on the public internet
 ## Assets
 
 | Asset | Why it matters |
-|---|---|
+| --- | --- |
 | Evaluation datasets | May be derived from production conversations and contain personal data. Their integrity decides every release. |
 | Provider API keys | Direct financial exposure, and abuse under the key holder's identity |
 | Results, traces, reports | Contain prompts, answers and retrieved passages, which can carry sensitive content |
@@ -25,7 +25,7 @@ developer machine or inside a private CI network, **not** on the public internet
 ## Threats and mitigations
 
 | # | Threat (STRIDE) | Mitigation in this repository | Residual risk / what to add in production |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | T1 | **Information disclosure:** PII from production data enters datasets, traces or MLflow | HMAC pseudonymisation of emails, cards (Luhn), CPF/CNPJ, IPs, phones and secrets before ingestion. Approval refuses datasets with residual PII. The OTel Collector deletes `gen_ai.prompt` and `gen_ai.completion` attributes. Bundled data is synthetic. | Regexes miss names, free-text addresses and rare identifiers, so human review at approval is still required. Results in Postgres and MLflow artifacts still contain answers: apply retention and access control. |
 | T2 | **Information disclosure:** API keys leak | Keys are read from the environment as `SecretStr` (masked in logs and repr). `.env` is git-ignored. Tests never need keys. Jenkins gets no keys by default. | Use a secret manager and per-environment keys with spend limits. |
 | T3 | **Tampering:** an approved dataset or rubric is modified to make a candidate pass | Content hashes are frozen at approval and re-checked on every load. Approved hashes sit in a Git-reviewed `lock.json` and `rubrics.lock.json`, and CI runs `dataset verify` and `rubric verify` in parallel with lint. | A maintainer with merge rights can still approve a bad change. Require code-owner review for `data/`, `rubrics/` and `config/gates.yaml`. |

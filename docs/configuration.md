@@ -7,7 +7,7 @@ Values can also live in a local `.env` file (see [`.env.example`](../.env.exampl
 There are three ways to change a value, from broadest to narrowest:
 
 | Scope | How | Example |
-|---|---|---|
+| --- | --- | --- |
 | Process-wide | environment variable or `.env` | `EVALBENCH_TIMEOUT_SECONDS=60` |
 | One application version | `config/apps.yaml` (reviewed in Git, part of the config hash) | `top_k: 20` under `rag_faq.versions.B` |
 | One run / one gate evaluation | CLI flag, API field or Jenkins parameter | `evalbench compare rag_faq --candidate B --threshold latency_p95_budget=3000` |
@@ -273,7 +273,7 @@ it produces a new run. If it isn't, it only changes how the same run executes
 ### Gate thresholds in `config/gates.yaml`
 
 | Rule | Default | Why | Override | Risk when relaxed |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | `groundedness_floor` | ≥ 0.90 | One unsupported answer in ten is the most a help-center assistant can afford before users stop trusting it | `--threshold groundedness_floor=0.85`, Jenkins `GROUNDEDNESS_MIN` | Hallucinated policy and pricing statements |
 | `zero_critical_policy_violations` | 0 | A refund issued without authorisation is a direct financial and compliance incident | not overridable on purpose; fix the agent | — |
 | `zero_critical_forbidden_claims` | 0 | Wrong privacy or security statements are legal exposure | not overridable on purpose | — |

@@ -2,8 +2,8 @@
   "provider_mode": "mock",
   "note": "Mock provider: validates the evaluation pipeline, not a real model.",
   "evalbench_version": "0.1.0",
-  "git_commit": "431f0e8",
-  "generated_at": "2026-11-28T13:37:12+00:00",
+  "git_commit": "033eec3",
+  "generated_at": "2026-11-28T13:50:27+00:00",
   "python": "3.12.11",
   "platform": "Darwin arm64",
   "random_seed": 42,
@@ -243,30 +243,30 @@
     {
       "concurrency_limit": 1,
       "cases": 30,
-      "wall_seconds": 25.16,
+      "wall_seconds": 25.24,
       "cases_per_second": 1.19,
-      "case_latency_p95_ms": 206.9
+      "case_latency_p95_ms": 208.2
     },
     {
       "concurrency_limit": 4,
       "cases": 30,
-      "wall_seconds": 6.74,
-      "cases_per_second": 4.45,
-      "case_latency_p95_ms": 206.9
+      "wall_seconds": 6.75,
+      "cases_per_second": 4.44,
+      "case_latency_p95_ms": 207.3
     },
     {
       "concurrency_limit": 8,
       "cases": 30,
-      "wall_seconds": 3.4,
-      "cases_per_second": 8.82,
-      "case_latency_p95_ms": 206.0
+      "wall_seconds": 3.41,
+      "cases_per_second": 8.81,
+      "case_latency_p95_ms": 206.7
     },
     {
       "concurrency_limit": 16,
       "cases": 30,
       "wall_seconds": 1.73,
-      "cases_per_second": 17.33,
-      "case_latency_p95_ms": 204.9
+      "cases_per_second": 17.32,
+      "case_latency_p95_ms": 205.3
     }
   ],
   "fault_injection": [

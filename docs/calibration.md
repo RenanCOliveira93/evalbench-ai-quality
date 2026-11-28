@@ -10,7 +10,7 @@ A judged metric (a rubric) may drive a **blocking** gate only when **all** of th
 the current rubric version and judge model:
 
 | Criterion | Threshold | Why |
-|---|---|---|
+| --- | --- | --- |
 | Adjudicated items | ≥ 30 | Below this, kappa's own uncertainty is roughly ±0.2 or more, so the number means little |
 | Judge–human Cohen's kappa | ≥ 0.6 ("substantial") | Agreement beyond chance, not raw accuracy, which is inflated when most answers pass |
 | Position bias (pairwise) | ≤ 10% of pairs flip when the order is swapped | A judge that prefers a slot measures order, not quality |
@@ -69,7 +69,7 @@ All of them are part of the run's config hash, so stale calibration can't be sil
 ## Reading the numbers
 
 | Kappa | Label |
-|---|---|
+| --- | --- |
 | ≥ 0.8 | almost perfect |
 | 0.6 – 0.8 | substantial |
 | 0.4 – 0.6 | moderate |

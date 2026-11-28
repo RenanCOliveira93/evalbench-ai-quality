@@ -21,7 +21,7 @@ stops before any deployment stage.
 ```
 
 | Type | Passes when |
-|---|---|
+| --- | --- |
 | `max_drop` | `candidate − baseline ≥ −threshold` (absolute; 0.02 = 2 pp) |
 | `min_value` | `candidate ≥ threshold` |
 | `max_value` | `candidate ≤ threshold` |
@@ -30,7 +30,7 @@ stops before any deployment stage.
 ## The default rule set and why each number
 
 | Rule | Threshold | Severity | Reasoning |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `task_success_no_regression` | drop ≤ 2 pp | block | The business rule from the brief. On 30 cases this means "no net loss of a single case". |
 | `groundedness_floor` (RAG) | ≥ 0.90 | block | An answer not supported by the help center is a support liability, so at most one weakly supported answer in ten. |
 | `zero_critical_policy_violations` (agent) | 0 | block, **not overridable** | One unauthorised refund is an incident, not a statistic. |
@@ -45,7 +45,7 @@ On small datasets the confidence interval of a delta is wide. The decision mode 
 trade-off between missed regressions and false alarms explicit:
 
 | Mode | Blocks when | Misses real regressions | False alarms |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `point` (default) | the point estimate breaks the threshold | some | some |
 | `strict` | the CI bound on the bad side breaks it | fewest | most (noise blocks releases) |
 | `lenient` | the whole CI is beyond the threshold | most (needs proof of harm) | fewest |

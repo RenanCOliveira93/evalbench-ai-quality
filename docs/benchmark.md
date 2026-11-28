@@ -20,7 +20,7 @@ seed 42 and 2000 bootstrap resamples. The script exits non-zero if any number, i
 decision differs between the two executions. Result: **identical** (`"reproducible": true`).
 
 | Comparison | n | task_success A → B | Δ [95% CI] | Verdict | Gate |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | `rag_faq` A → B | 30 | 0.513 → 0.590 | +0.077 [+0.000, +0.179] | inconclusive | PASS |
 | `tool_agent` A → B | 20 | 0.273 → 0.970 | +0.697 [+0.458, +0.857] | improved | PASS |
 | `classifier` A → B | 30 | 0.500 → 0.933 | +0.433 [+0.267, +0.600] | improved | PASS |
@@ -47,10 +47,10 @@ One full `rag_faq@A` run (30 cases, cache disabled), with the mock sleeping its 
 latency, at different `concurrency_limit` values. Measured on macOS arm64 with Python 3.12:
 
 | `concurrency_limit` | Wall time | Throughput | Case p95 latency |
-|---|---|---|---|
-| 1 | 25.2 s | 1.2 cases/s | 207 ms |
-| 4 | 6.7 s | 4.5 cases/s | 207 ms |
-| 8 (default) | 3.4 s | 8.8 cases/s | 206 ms |
+| --- | --- | --- | --- |
+| 1 | 25.2 s | 1.2 cases/s | 208 ms |
+| 4 | 6.8 s | 4.4 cases/s | 207 ms |
+| 8 (default) | 3.4 s | 8.8 cases/s | 207 ms |
 | 16 | 1.7 s | 17.3 cases/s | 205 ms |
 
 Per-case latency stays flat while throughput scales, because the work is I/O-bound waiting.
@@ -65,7 +65,7 @@ account's limit. That is the risk described under `concurrency_limit` in
 requests fails its first attempt with a rate-limit error.
 
 | `max_retries` | Succeeded | Failed | Total attempts | `retry_rate` |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | 0 | 27 / 30 | 3 (`rate_limited`) | 30 | 0.00 |
 | 1 | 30 / 30 | 0 | 33 | 0.10 |
 | 3 (default) | 30 / 30 | 0 | 33 | 0.10 |
