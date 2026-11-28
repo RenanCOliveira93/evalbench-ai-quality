@@ -1,6 +1,6 @@
 """Evaluation Dataset Registry.
 
-Invariants enforced here (and tested in ``tests/unit/test_registry.py``):
+Invariants enforced here (and tested in ``tests/unit/test_datasets.py``):
 
 1. A dataset version is identified by ``name@MAJOR.MINOR.PATCH``.
 2. Drafts may be overwritten. Approved versions may not: writing different content to an

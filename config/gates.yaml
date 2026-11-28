@@ -1,5 +1,5 @@
-# Quality gates evaluated on every A/B comparison (CLI `evalbench gate`, Jenkins stage
-# "Quality gate"). Thresholds must come from business risk, not habit -- see
+# Quality gates evaluated on every A/B comparison (`evalbench compare`, API /comparisons,
+# Jenkins stage "Full evaluation and quality gate"). Thresholds must come from business risk, not habit -- see
 # docs/quality-gates.md for the reasoning behind each number.
 #
 # type:
@@ -12,6 +12,8 @@
 #   strict   block if the CI bound in the bad direction crosses the threshold (fewer misses, more false alarms)
 #   lenient  block only if the whole CI is beyond the threshold      (fewer false alarms, more misses)
 # threshold: null -> EVALBENCH_GATE_THRESHOLD (default 0.02)
+# waivable: true     -> a failing rule can be waived with a written reason (Jenkins then requires approval)
+# overridable: false -> per-run --threshold overrides are rejected for this rule
 profile: default
 rules:
   - id: task_success_no_regression
@@ -32,12 +34,14 @@ rules:
     threshold: 0
     applies_to: [agent]
     severity: block
+    overridable: false   # zero tolerance: relax only through a reviewed change to this file
   - id: zero_critical_forbidden_claims
     metric: forbidden_claim_critical_count
     type: max_value
     threshold: 0
     applies_to: [rag]
     severity: block
+    overridable: false   # zero tolerance: relax only through a reviewed change to this file
   - id: latency_p95_budget
     metric: latency_p95_ms
     type: max_value

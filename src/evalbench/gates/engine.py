@@ -9,6 +9,8 @@ Safety defaults:
 * a blocking rule whose metric is *missing* (e.g. latency when every call came from cache,
   cost when the model has no price) blocks -- missing evidence is not a pass;
 * waivers apply only to rules marked ``waivable`` and require a written justification;
+* rules marked ``overridable: false`` (zero-tolerance safety rules) reject threshold
+  overrides: relaxing them requires a reviewed change to ``config/gates.yaml``;
 * segment rules skip segments smaller than ``min_segment_size`` (reported, not gated).
 """
 
@@ -39,6 +41,7 @@ class GateRule(BaseModel):
     applies_to: list[str] | None = None
     per_segment: list[str] | None = None
     waivable: bool = False
+    overridable: bool = True
 
 
 class GateConfig(BaseModel):
@@ -58,6 +61,10 @@ class GateConfig(BaseModel):
             matches = [r for r in config.rules if r.id == rule_id]
             if not matches:
                 raise ValueError(f"unknown gate rule {rule_id!r}")
+            if not matches[0].overridable:
+                raise ValueError(
+                    f"gate rule {rule_id!r} is not overridable; change config/gates.yaml in a reviewed commit"
+                )
             matches[0].threshold = value
         return config
 

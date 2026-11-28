@@ -147,6 +147,14 @@ class TestGateRules:
         with pytest.raises(ValueError):
             GateConfig.load(Path("config/gates.yaml"), default_threshold=0.02, overrides={"nope": 1})
 
+    def test_zero_tolerance_rules_reject_overrides(self) -> None:
+        with pytest.raises(ValueError, match="not overridable"):
+            GateConfig.load(
+                Path("config/gates.yaml"),
+                default_threshold=0.02,
+                overrides={"zero_critical_policy_violations": 3},
+            )
+
 
 class TestAlerts:
     async def test_webhook_payload_and_prometheus(self) -> None:
