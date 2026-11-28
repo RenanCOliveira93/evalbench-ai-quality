@@ -12,7 +12,7 @@ install:  ## Create .venv with all extras and dev tools
 	$(UV) sync --frozen
 
 lint:  ## ruff lint + format check
-	$(PY) ruff check src tests && $(PY) ruff format --check src tests
+	$(PY) ruff check src tests scripts && $(PY) ruff format --check src tests scripts
 
 typecheck:  ## mypy --strict
 	$(PY) mypy

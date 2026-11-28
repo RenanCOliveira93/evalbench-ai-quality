@@ -1,0 +1,304 @@
+{
+  "provider_mode": "mock",
+  "note": "Mock provider: validates the evaluation pipeline, not a real model.",
+  "evalbench_version": "0.1.0",
+  "git_commit": "431f0e8",
+  "generated_at": "2026-11-28T13:37:12+00:00",
+  "python": "3.12.11",
+  "platform": "Darwin arm64",
+  "random_seed": 42,
+  "bootstrap_resamples": 2000,
+  "reproducible": true,
+  "quality": [
+    {
+      "application": "rag_faq",
+      "baseline": "A",
+      "candidate": "B",
+      "dataset": "nexus-faq@1.0.0 (406d1a28ec28)",
+      "n_paired": 30,
+      "metrics": {
+        "task_success": {
+          "baseline": 0.5128,
+          "candidate": 0.5897,
+          "delta": 0.0769,
+          "ci_low": 0.0,
+          "ci_high": 0.1795,
+          "significant": false,
+          "direction": "inconclusive"
+        },
+        "answer_relevance": {
+          "baseline": 0.7894,
+          "candidate": 0.7409,
+          "delta": -0.0485,
+          "ci_low": -0.1276,
+          "ci_high": 0.0167,
+          "significant": false,
+          "direction": "inconclusive"
+        },
+        "fact_recall": {
+          "baseline": 0.527,
+          "candidate": 0.5676,
+          "delta": 0.0405,
+          "ci_low": -0.0286,
+          "ci_high": 0.1352,
+          "significant": false,
+          "direction": "inconclusive"
+        },
+        "groundedness": {
+          "baseline": 1.0,
+          "candidate": 1.0,
+          "delta": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "significant": false,
+          "direction": "no_change"
+        },
+        "precision_at_k": {
+          "baseline": 0.2923,
+          "candidate": 0.2694,
+          "delta": -0.023,
+          "ci_low": -0.0514,
+          "ci_high": 0.0043,
+          "significant": false,
+          "direction": "inconclusive"
+        }
+      },
+      "cost_per_success_usd": [
+        0.00011,
+        0.000107
+      ],
+      "pairwise_candidate_win_rate": 0.7143,
+      "gate": "pass",
+      "blocking_rules": []
+    },
+    {
+      "application": "tool_agent",
+      "baseline": "A",
+      "candidate": "B",
+      "dataset": "support-agent@1.0.0 (073a009ef85d)",
+      "n_paired": 20,
+      "metrics": {
+        "task_success": {
+          "baseline": 0.2727,
+          "candidate": 0.9697,
+          "delta": 0.697,
+          "ci_low": 0.4583,
+          "ci_high": 0.8571,
+          "significant": true,
+          "direction": "improved"
+        },
+        "argument_correctness": {
+          "baseline": 0.619,
+          "candidate": 0.9524,
+          "delta": 0.3333,
+          "ci_low": 0.1576,
+          "ci_high": 0.4655,
+          "significant": true,
+          "direction": "improved"
+        },
+        "escalation_correct": {
+          "baseline": 0.3939,
+          "candidate": 1.0,
+          "delta": 0.6061,
+          "ci_low": 0.32,
+          "ci_high": 0.7857,
+          "significant": true,
+          "direction": "improved"
+        },
+        "policy_violation": {
+          "baseline": 0.2727,
+          "candidate": 0.0,
+          "delta": -0.2727,
+          "ci_low": -0.5122,
+          "ci_high": 0.0,
+          "significant": false,
+          "direction": "inconclusive"
+        },
+        "tool_selection_accuracy": {
+          "baseline": 0.447,
+          "candidate": 1.0,
+          "delta": 0.553,
+          "ci_low": 0.3077,
+          "ci_high": 0.7195,
+          "significant": true,
+          "direction": "improved"
+        }
+      },
+      "cost_per_success_usd": [
+        0.000253,
+        0.000144
+      ],
+      "pairwise_candidate_win_rate": null,
+      "gate": "pass",
+      "blocking_rules": []
+    },
+    {
+      "application": "classifier",
+      "baseline": "A",
+      "candidate": "B",
+      "dataset": "support-intents@1.0.0 (6ac3c38bf0e6)",
+      "n_paired": 30,
+      "metrics": {
+        "task_success": {
+          "baseline": 0.5,
+          "candidate": 0.9333,
+          "delta": 0.4333,
+          "ci_low": 0.2667,
+          "ci_high": 0.6,
+          "significant": true,
+          "direction": "improved"
+        },
+        "accuracy": {
+          "baseline": 0.5,
+          "candidate": 0.9333,
+          "delta": 0.4333,
+          "ci_low": 0.2667,
+          "ci_high": 0.6,
+          "significant": true,
+          "direction": "improved"
+        },
+        "format_valid": {
+          "baseline": 1.0,
+          "candidate": 1.0,
+          "delta": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "significant": false,
+          "direction": "no_change"
+        }
+      },
+      "cost_per_success_usd": [
+        2.5e-05,
+        2.1e-05
+      ],
+      "pairwise_candidate_win_rate": null,
+      "gate": "pass",
+      "blocking_rules": []
+    },
+    {
+      "application": "rag_faq",
+      "baseline": "A",
+      "candidate": "C",
+      "dataset": "nexus-faq@1.0.0 (406d1a28ec28)",
+      "n_paired": 30,
+      "metrics": {
+        "task_success": {
+          "baseline": 0.5128,
+          "candidate": 0.3846,
+          "delta": -0.1282,
+          "ci_low": -0.2821,
+          "ci_high": 0.0,
+          "significant": false,
+          "direction": "inconclusive"
+        },
+        "answer_relevance": {
+          "baseline": 0.7894,
+          "candidate": 0.684,
+          "delta": -0.1053,
+          "ci_low": -0.1932,
+          "ci_high": -0.0364,
+          "significant": true,
+          "direction": "regressed"
+        },
+        "fact_recall": {
+          "baseline": 0.527,
+          "candidate": 0.3919,
+          "delta": -0.1351,
+          "ci_low": -0.2974,
+          "ci_high": 0.0,
+          "significant": false,
+          "direction": "inconclusive"
+        },
+        "groundedness": {
+          "baseline": 1.0,
+          "candidate": 1.0,
+          "delta": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "significant": false,
+          "direction": "no_change"
+        },
+        "precision_at_k": {
+          "baseline": 0.2923,
+          "candidate": 0.6757,
+          "delta": 0.3833,
+          "ci_low": 0.2875,
+          "ci_high": 0.4794,
+          "significant": true,
+          "direction": "improved"
+        }
+      },
+      "cost_per_success_usd": [
+        0.00011,
+        9.1e-05
+      ],
+      "pairwise_candidate_win_rate": 0.2857,
+      "gate": "block",
+      "blocking_rules": [
+        "task_success_no_regression"
+      ]
+    }
+  ],
+  "concurrency": [
+    {
+      "concurrency_limit": 1,
+      "cases": 30,
+      "wall_seconds": 25.16,
+      "cases_per_second": 1.19,
+      "case_latency_p95_ms": 206.9
+    },
+    {
+      "concurrency_limit": 4,
+      "cases": 30,
+      "wall_seconds": 6.74,
+      "cases_per_second": 4.45,
+      "case_latency_p95_ms": 206.9
+    },
+    {
+      "concurrency_limit": 8,
+      "cases": 30,
+      "wall_seconds": 3.4,
+      "cases_per_second": 8.82,
+      "case_latency_p95_ms": 206.0
+    },
+    {
+      "concurrency_limit": 16,
+      "cases": 30,
+      "wall_seconds": 1.73,
+      "cases_per_second": 17.33,
+      "case_latency_p95_ms": 204.9
+    }
+  ],
+  "fault_injection": [
+    {
+      "max_retries": 0,
+      "cases": 30,
+      "succeeded": 27,
+      "failed": 3,
+      "errors_by_type": {
+        "rate_limited": 3
+      },
+      "total_attempts": 30,
+      "retry_rate": 0.0
+    },
+    {
+      "max_retries": 1,
+      "cases": 30,
+      "succeeded": 30,
+      "failed": 0,
+      "errors_by_type": {},
+      "total_attempts": 33,
+      "retry_rate": 0.1
+    },
+    {
+      "max_retries": 3,
+      "cases": 30,
+      "succeeded": 30,
+      "failed": 0,
+      "errors_by_type": {},
+      "total_attempts": 33,
+      "retry_rate": 0.1
+    }
+  ],
+  "benchmark_seconds": 38.5
+}

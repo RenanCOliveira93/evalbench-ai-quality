@@ -54,7 +54,7 @@ pipeline {
     }
     stage('Lint and type check') {
       parallel {
-        stage('ruff') { steps { sh 'uv run ruff check src tests && uv run ruff format --check src tests' } }
+        stage('ruff') { steps { sh 'uv run ruff check src tests scripts && uv run ruff format --check src tests scripts' } }
         stage('mypy') { steps { sh 'uv run mypy' } }
         stage('datasets and rubrics immutable') {
           steps { sh 'uv run evalbench dataset verify && uv run evalbench rubric verify' }
