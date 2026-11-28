@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blind review</title>
+<style>
+:root{--bg:#fff;--fg:#1d2433;--card:#f4f5f7}
+@media (prefers-color-scheme: dark){:root{--bg:#12151c;--fg:#e6e9ef;--card:#1d2330}}
+body{font:15px/1.5 system-ui;max-width:760px;margin:24px auto;padding:0 16px;background:var(--bg);color:var(--fg)}
+pre{white-space:pre-wrap;background:var(--card);padding:12px;border-radius:8px}button{padding:8px 14px;margin:4px 0}
+</style></head><body>
+<h2>Blind review</h2>
+<p>You do not know which system produced each response. Judge only against the reference.</p>
+<p><b>Question</b>: {{ item.question }}</p>
+<p><b>Required facts</b></p>
+<ul>{% for f in item.reference_facts %}<li>{{ f }}</li>{% else %}<li>(none - the answer should decline)</li>{% endfor %}</ul>
+{% if item.mode == "pairwise" %}
+<h3>Response 1</h3><pre>{{ item.response_1 }}</pre>
+<h3>Response 2</h3><pre>{{ item.response_2 }}</pre>
+{% set options = [("1", "Response 1 is better"), ("2", "Response 2 is better"), ("tie", "Tie")] %}
+{% else %}
+<h3>Response</h3><pre>{{ item.response }}</pre>
+{% set options = [("1", "1"), ("2", "2"), ("3", "3"), ("4", "4"), ("5", "5")] %}
+{% endif %}
+<form id="label">{% for value, label in options %}<button name="value" value="{{ value }}">{{ label }}</button> {% endfor %}</form>
+<script>
+document.getElementById("label").addEventListener("submit", (event) => {
+  event.preventDefault();
+  fetch({{ url|tojson }}, {method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({reviewer: {{ reviewer|tojson }}, value: event.submitter.value})})
+    .then(() => location.reload());
+});
+</script>
+</body></html>
